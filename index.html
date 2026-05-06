@@ -1,0 +1,2594 @@
+<!doctype html>
+<html lang="id">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daily Planner Pro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&amp;family=Montserrat:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body, #app {
+      height: 100%;
+      width: 100%;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      overflow: hidden;
+    }
+
+    h1, h2, h3, h4, h5, h6 {
+      font-family: 'Montserrat', sans-serif;
+    }
+
+    .smooth-transition {
+      transition: all 0.3s ease;
+    }
+
+    .fade-in {
+      animation: fadeIn 0.4s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .task-card {
+      transition: all 0.2s ease;
+    }
+
+    .task-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .category-badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .pomodoro-timer {
+      font-size: 3.5rem;
+      font-weight: 800;
+      font-family: 'Space Mono', monospace;
+      letter-spacing: 0.1em;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+    }
+
+    .calendar-day {
+      aspect-ratio: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      position: relative;
+      min-height: 80px;
+    }
+
+    .calendar-day:hover {
+      transform: scale(1.05);
+    }
+
+    .task-count-badge {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      background: linear-gradient(135deg, #3b82f6, #6366f1);
+      color: white;
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 10px;
+      font-weight: 700;
+    }
+
+    .achievement-badge {
+      position: relative;
+      animation: bounce 0.6s ease;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    .notification-toast {
+      animation: slideInUp 0.3s ease;
+    }
+
+    @keyframes slideInUp {
+      from { transform: translateY(100%); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .streak-flame {
+      animation: flame 1s ease-in-out infinite;
+    }
+
+    @keyframes flame {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 3px;
+    }
+
+    .dark ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .nav-btn-active {
+      background: linear-gradient(135deg, #3b82f6, #6366f1) !important;
+      color: white !important;
+    }
+
+    .mobile-tab-active {
+      color: #3b82f6 !important;
+      border-color: #3b82f6 !important;
+    }
+
+    .task-item {
+      display: flex;
+      flex-direction: column;
+    }
+  </style>
+ </head>
+ <body class="bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 dark:from-slate-950 dark:via-slate-900 dark:to-indigo-950 text-slate-900 dark:text-slate-50">
+  <div id="app" class="w-full h-full flex flex-col overflow-hidden">
+   <!-- Header -->
+   <header class="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 dark:from-slate-800 dark:via-slate-700 dark:to-slate-600 border-b border-blue-400 dark:border-slate-600 px-6 py-5 flex items-center justify-between shadow-lg">
+    <div>
+     <h1 id="app-title" class="text-3xl font-black text-white">Daily Planner Pro</h1>
+     <p id="welcome-text" class="text-sm text-blue-100 dark:text-slate-300 mt-1 font-semibold">Atur harimu dengan baik!</p>
+    </div>
+    <div class="flex items-center gap-4">
+     <div class="hidden sm:flex items-center gap-4 bg-white dark:bg-slate-700 px-5 py-2 rounded-xl shadow-sm">
+      <div class="text-center">
+       <div id="task-count" class="text-2xl font-black bg-gradient-to-r from-blue-500 to-indigo-500 bg-clip-text text-transparent">
+        0
+       </div>
+       <div class="text-xs text-slate-600 dark:text-slate-400 font-semibold">
+        Tugas
+       </div>
+      </div>
+      <div class="w-px h-6 bg-slate-200 dark:bg-slate-600"></div>
+      <div class="text-center">
+       <div id="streak-count" class="text-2xl font-black text-orange-500">
+        0
+       </div>
+       <div class="text-xs text-slate-600 dark:text-slate-400 font-semibold">
+        Streak
+       </div>
+      </div>
+     </div><button id="theme-toggle" class="p-2 rounded-lg hover:bg-white hover:bg-opacity-20 smooth-transition transition"> <i data-lucide="sun" class="w-6 h-6 text-yellow-200"></i> </button>
+    </div>
+   </header><!-- Main Content -->
+   <div class="flex-1 overflow-hidden flex">
+    <!-- Sidebar Navigation -->
+    <nav class="hidden md:flex md:w-64 bg-white dark:bg-slate-800 border-r border-slate-200 dark:border-slate-700 flex-col p-4 gap-2 shadow-sm"><button class="nav-btn nav-btn-active w-full flex items-center gap-3 px-5 py-3 rounded-xl font-semibold smooth-transition bg-gradient-to-r from-blue-500 to-indigo-600 text-white shadow-md" data-view="today"> <i data-lucide="calendar-today" class="w-5 h-5"></i> <span>Hari Ini</span> </button> <button class="nav-btn w-full flex items-center gap-3 px-5 py-3 rounded-xl font-semibold smooth-transition text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700" data-view="calendar"> <i data-lucide="calendar" class="w-5 h-5"></i> <span>Kalender</span> </button> <button class="nav-btn w-full flex items-center gap-3 px-5 py-3 rounded-xl font-semibold smooth-transition text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700" data-view="pomodoro"> <i data-lucide="timer" class="w-5 h-5"></i> <span>Pomodoro</span> </button> <button class="nav-btn w-full flex items-center gap-3 px-5 py-3 rounded-xl font-semibold smooth-transition text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700" data-view="notes"> <i data-lucide="sticky-note" class="w-5 h-5"></i> <span>Catatan</span> </button> <button class="nav-btn w-full flex items-center gap-3 px-5 py-3 rounded-xl font-semibold smooth-transition text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700" data-view="achievements"> <i data-lucide="award" class="w-5 h-5"></i> <span>Pencapaian</span> </button> <button class="nav-btn w-full flex items-center gap-3 px-5 py-3 rounded-xl font-semibold smooth-transition text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700" data-view="stats"> <i data-lucide="bar-chart-3" class="w-5 h-5"></i> <span>Statistik</span> </button> <button class="nav-btn w-full flex items-center gap-3 px-5 py-3 rounded-xl font-semibold smooth-transition text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700" data-view="settings"> <i data-lucide="settings" class="w-5 h-5"></i> <span>Pengaturan</span> </button>
+    </nav><!-- Views Container -->
+    <div class="flex-1 overflow-hidden flex flex-col">
+     <!-- Mobile Tab Navigation -->
+     <div class="md:hidden flex overflow-x-auto bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-4 gap-1"><button class="mobile-tab mobile-tab-active flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 border-blue-600 whitespace-nowrap text-blue-600" data-view="today"> <i data-lucide="calendar-today" class="w-4 h-4"></i> <span>Hari Ini</span> </button> <button class="mobile-tab flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 border-transparent whitespace-nowrap text-slate-600 dark:text-slate-400" data-view="calendar"> <i data-lucide="calendar" class="w-4 h-4"></i> <span>Kalender</span> </button> <button class="mobile-tab flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 border-transparent whitespace-nowrap text-slate-600 dark:text-slate-400" data-view="pomodoro"> <i data-lucide="timer" class="w-4 h-4"></i> <span>Pomodoro</span> </button> <button class="mobile-tab flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 border-transparent whitespace-nowrap text-slate-600 dark:text-slate-400" data-view="notes"> <i data-lucide="sticky-note" class="w-4 h-4"></i> <span>Catatan</span> </button> <button class="mobile-tab flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 border-transparent whitespace-nowrap text-slate-600 dark:text-slate-400" data-view="achievements"> <i data-lucide="award" class="w-4 h-4"></i> <span>Pencapaian</span> </button>
+     </div><!-- Content Area -->
+     <div class="flex-1 overflow-auto">
+      <!-- Today View -->
+      <div id="view-today" class="view-content p-6 max-w-5xl mx-auto fade-in">
+       <div class="flex items-center justify-between mb-6">
+        <div>
+         <h2 id="today-date" class="text-4xl font-black bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">Hari Ini</h2>
+         <p id="today-greeting" class="text-sm text-slate-600 dark:text-slate-400 mt-2 font-semibold">Selamat pagi! 🌅</p>
+        </div><button id="add-task-btn" class="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white rounded-xl font-semibold smooth-transition shadow-lg"> <i data-lucide="plus" class="w-5 h-5"></i> <span class="hidden sm:inline">Tambah Tugas</span> </button>
+       </div><!-- Add Task Modal -->
+       <div id="add-task-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl max-w-md w-full p-8 fade-in">
+         <h3 class="text-2xl font-black text-slate-900 dark:text-white mb-6">Tambah Tugas Baru</h3>
+         <form id="task-form" class="space-y-5">
+          <div><label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Judul Tugas *</label> <input type="text" id="task-title" placeholder="Masukkan judul tugas" class="w-full px-4 py-3 border-2 border-slate-300 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+          </div>
+          <div><label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Deskripsi (Opsional)</label> <textarea id="task-desc" placeholder="Masukkan deskripsi tugas" class="w-full px-4 py-3 border-2 border-slate-300 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none" rows="3"></textarea>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+           <div><label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Tanggal *</label> <input type="date" id="task-date" class="w-full px-4 py-3 border-2 border-slate-300 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+           </div>
+           <div><label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Waktu (24h)</label> <input type="time" id="task-time" class="w-full px-4 py-3 border-2 border-slate-300 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+           </div>
+          </div>
+          <div><label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Prioritas</label> <select id="task-priority" class="w-full px-4 py-3 border-2 border-slate-300 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-semibold"> <option value="low">🟢 Rendah</option> <option value="medium" selected>🟡 Sedang</option> <option value="high">🔴 Tinggi</option> </select>
+          </div>
+          <div><label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-3">Kategori</label>
+           <div class="flex flex-wrap gap-2 mb-4" id="category-list"></div>
+           <div class="flex gap-2"><input type="text" id="category-input" placeholder="Kategori baru..." class="flex-1 px-4 py-3 border-2 border-slate-300 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"> <button type="button" id="add-category-btn" class="px-4 py-3 bg-slate-200 dark:bg-slate-600 text-slate-900 dark:text-white rounded-xl font-semibold hover:bg-slate-300 dark:hover:bg-slate-500 smooth-transition"> <i data-lucide="plus" class="w-5 h-5"></i> </button>
+           </div>
+          </div>
+          <div class="flex gap-3 pt-6"><button type="button" id="close-modal-btn" class="flex-1 px-4 py-3 border-2 border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white rounded-xl font-semibold hover:bg-slate-100 dark:hover:bg-slate-700 smooth-transition">Batal</button> <button type="submit" class="flex-1 px-4 py-3 bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white rounded-xl font-semibold smooth-transition shadow-lg">Tambah</button>
+          </div>
+         </form>
+        </div>
+       </div><!-- Tasks List -->
+       <div id="tasks-container" class="space-y-4">
+        <!-- Tasks will be rendered here -->
+       </div><!-- Empty State -->
+       <div id="empty-state" class="text-center py-16">
+        <div class="text-6xl mb-4">
+         📭
+        </div>
+        <p class="text-slate-500 dark:text-slate-400 text-lg font-semibold">Belum ada tugas hari ini</p>
+        <p class="text-slate-400 dark:text-slate-500 text-sm mt-2">Tambahkan satu untuk memulai! 🎯</p>
+       </div>
+      </div><!-- Calendar View -->
+      <div id="view-calendar" class="view-content p-6 max-w-6xl mx-auto hidden fade-in">
+       <div class="mb-8">
+        <div class="flex items-center justify-between mb-6"><button id="prev-month" class="p-3 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700 smooth-transition"> <i data-lucide="chevron-left" class="w-6 h-6"></i> </button>
+         <h2 id="calendar-month-year" class="text-3xl font-black bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent min-w-80 text-center"></h2><button id="next-month" class="p-3 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700 smooth-transition"> <i data-lucide="chevron-right" class="w-6 h-6"></i> </button>
+        </div><!-- View Mode Buttons -->
+        <div class="flex gap-3 mb-8 justify-center"><button class="calendar-view-btn px-6 py-3 text-sm font-bold rounded-xl bg-gradient-to-r from-blue-500 to-indigo-600 text-white shadow-md" data-view="month">📅 Bulan</button> <button class="calendar-view-btn px-6 py-3 text-sm font-bold rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 smooth-transition" data-view="week">📊 Minggu</button>
+        </div><!-- Month Calendar -->
+        <div id="month-calendar" class="bg-white dark:bg-slate-800 rounded-2xl p-8 border border-slate-200 dark:border-slate-700 shadow-sm"><!-- Weekday Headers -->
+         <div class="grid grid-cols-7 gap-4 mb-6">
+          <div class="text-center text-sm font-black text-slate-600 dark:text-slate-400">
+           Min
+          </div>
+          <div class="text-center text-sm font-black text-slate-600 dark:text-slate-400">
+           Sen
+          </div>
+          <div class="text-center text-sm font-black text-slate-600 dark:text-slate-400">
+           Sel
+          </div>
+          <div class="text-center text-sm font-black text-slate-600 dark:text-slate-400">
+           Rab
+          </div>
+          <div class="text-center text-sm font-black text-slate-600 dark:text-slate-400">
+           Kam
+          </div>
+          <div class="text-center text-sm font-black text-slate-600 dark:text-slate-400">
+           Jum
+          </div>
+          <div class="text-center text-sm font-black text-slate-600 dark:text-slate-400">
+           Sab
+          </div>
+         </div><!-- Calendar Days -->
+         <div id="calendar-days" class="calendar-grid"></div>
+        </div><!-- Week Calendar -->
+        <div id="week-calendar" class="hidden mt-8">
+         <div class="bg-white dark:bg-slate-800 rounded-2xl p-8 border border-slate-200 dark:border-slate-700 shadow-sm">
+          <div id="week-view" class="space-y-6"></div>
+         </div>
+        </div>
+       </div><!-- Task Detail Modal -->
+       <div id="task-detail-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl max-w-md w-full p-8 fade-in">
+         <h3 id="detail-title" class="text-2xl font-black text-slate-900 dark:text-white mb-3"></h3>
+         <p id="detail-desc" class="text-slate-600 dark:text-slate-400 mb-6 text-sm"></p>
+         <div id="detail-meta" class="space-y-3 mb-8 text-sm"></div>
+         <div class="flex gap-3"><button id="detail-close" class="flex-1 px-4 py-3 border-2 border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white rounded-xl font-semibold hover:bg-slate-100 dark:hover:bg-slate-700 smooth-transition">Tutup</button> <button id="detail-delete" class="flex-1 px-4 py-3 bg-red-600 hover:bg-red-700 text-white rounded-xl font-semibold smooth-transition shadow-md">Hapus</button>
+         </div>
+        </div>
+       </div>
+      </div><!-- Pomodoro View -->
+      <div id="view-pomodoro" class="view-content p-6 max-w-2xl mx-auto hidden fade-in">
+       <div class="bg-gradient-to-br from-red-100 via-orange-100 to-yellow-100 dark:from-slate-800 dark:via-slate-700 dark:to-slate-800 rounded-2xl p-10 border border-red-300 dark:border-slate-600 shadow-lg">
+        <h2 class="text-3xl font-black text-slate-900 dark:text-white mb-10 text-center">⏲️ Teknik Pomodoro</h2>
+        <div class="bg-white dark:bg-slate-800 rounded-2xl p-10 mb-8 border border-slate-200 dark:border-slate-700 shadow-sm">
+         <div class="text-center">
+          <div id="pomodoro-timer" class="pomodoro-timer text-red-600 dark:text-red-400 mb-6">
+           25:00
+          </div>
+          <p id="pomodoro-stage" class="text-lg font-bold text-slate-600 dark:text-slate-400">Siap untuk fokus?</p>
+         </div>
+        </div>
+        <div class="flex gap-3 justify-center mb-8"><button id="pomodoro-start" class="px-6 py-3 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white rounded-xl font-semibold smooth-transition shadow-md flex items-center gap-2"> <i data-lucide="play" class="w-5 h-5"></i>Mulai </button> <button id="pomodoro-pause" class="px-6 py-3 bg-gradient-to-r from-yellow-500 to-amber-600 hover:from-yellow-600 hover:to-amber-700 text-white rounded-xl font-semibold smooth-transition shadow-md flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed" disabled> <i data-lucide="pause" class="w-5 h-5"></i>Jeda </button> <button id="pomodoro-reset" class="px-6 py-3 bg-gradient-to-r from-slate-400 to-slate-500 hover:from-slate-500 hover:to-slate-600 text-white rounded-xl font-semibold smooth-transition shadow-md flex items-center gap-2"> <i data-lucide="rotate-ccw" class="w-5 h-5"></i>Reset </button>
+        </div>
+        <div class="grid grid-cols-2 gap-4 mb-8">
+         <div class="bg-slate-100 dark:bg-slate-700 rounded-xl p-6 text-center border border-slate-200 dark:border-slate-600">
+          <p class="text-sm text-slate-600 dark:text-slate-400 mb-3 font-semibold">Fokus</p><input type="number" id="focus-duration" value="25" min="1" max="60" class="w-full px-3 py-2 border-2 border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-center font-bold focus:outline-none focus:ring-2 focus:ring-red-500">
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-2 font-semibold">menit</p>
+         </div>
+         <div class="bg-slate-100 dark:bg-slate-700 rounded-xl p-6 text-center border border-slate-200 dark:border-slate-600">
+          <p class="text-sm text-slate-600 dark:text-slate-400 mb-3 font-semibold">Istirahat</p><input type="number" id="break-duration" value="5" min="1" max="30" class="w-full px-3 py-2 border-2 border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-center font-bold focus:outline-none focus:ring-2 focus:ring-red-500">
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-2 font-semibold">menit</p>
+         </div>
+        </div>
+        <div id="pomodoro-stats" class="bg-gradient-to-r from-red-200 to-orange-200 dark:from-slate-700 dark:to-slate-600 rounded-xl p-6 text-center border border-red-300 dark:border-slate-600 shadow-sm">
+         <p class="text-sm text-slate-600 dark:text-slate-400 mb-3 font-semibold">Sesi Hari Ini</p>
+         <p id="pomodoro-count" class="text-4xl font-black bg-gradient-to-r from-red-600 to-orange-600 bg-clip-text text-transparent">0</p>
+        </div>
+       </div>
+      </div><!-- Notes View -->
+      <div id="view-notes" class="view-content p-6 max-w-5xl mx-auto hidden fade-in">
+       <div class="flex items-center justify-between mb-8">
+        <h2 class="text-4xl font-black bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">Catatan</h2><button id="add-note-btn" class="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white rounded-xl font-semibold smooth-transition shadow-lg"> <i data-lucide="plus" class="w-5 h-5"></i> <span class="hidden sm:inline">Catatan Baru</span> </button>
+       </div>
+       <div id="notes-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Notes will be rendered here -->
+       </div>
+       <div id="notes-empty" class="text-center py-16">
+        <div class="text-6xl mb-4">
+         📝
+        </div>
+        <p class="text-slate-500 dark:text-slate-400 text-lg font-semibold">Belum ada catatan</p>
+        <p class="text-slate-400 dark:text-slate-500 text-sm mt-2">Buat catatan baru untuk memulai! 🎨</p>
+       </div>
+      </div><!-- Achievements View -->
+      <div id="view-achievements" class="view-content p-6 max-w-5xl mx-auto hidden fade-in">
+       <h2 class="text-4xl font-black bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent mb-10">Pencapaian</h2><!-- Streak Card -->
+       <div class="bg-gradient-to-br from-orange-100 via-red-100 to-pink-100 dark:from-slate-800 dark:via-slate-700 dark:to-slate-800 rounded-2xl p-8 border-2 border-orange-300 dark:border-slate-600 mb-10 shadow-lg">
+        <div class="flex items-center gap-6">
+         <div class="text-6xl streak-flame">
+          🔥
+         </div>
+         <div>
+          <h3 class="text-2xl font-black text-slate-900 dark:text-white">Streak Konsistensi</h3>
+          <p id="streak-info" class="text-sm text-slate-600 dark:text-slate-400 mt-2 font-semibold">Lanjutkan usahamu!</p>
+         </div>
+        </div>
+       </div><!-- Achievements Grid -->
+       <div class="grid grid-cols-2 md:grid-cols-3 gap-6">
+        <div class="achievement-item bg-white dark:bg-slate-800 rounded-2xl p-6 border-2 border-slate-200 dark:border-slate-700 text-center hover:shadow-lg smooth-transition shadow-sm">
+         <div class="text-5xl mb-4">
+          🎯
+         </div>
+         <h3 class="font-black text-slate-900 dark:text-white mb-2">Pemula</h3>
+         <p class="text-xs text-slate-500 dark:text-slate-400 mb-4 font-semibold">Selesaikan 5 tugas</p>
+         <div id="achievement-beginner" class="text-sm font-bold text-blue-600 dark:text-blue-400">
+          0/5
+         </div>
+        </div>
+        <div class="achievement-item bg-white dark:bg-slate-800 rounded-2xl p-6 border-2 border-slate-200 dark:border-slate-700 text-center hover:shadow-lg smooth-transition shadow-sm">
+         <div class="text-5xl mb-4">
+          ⭐
+         </div>
+         <h3 class="font-black text-slate-900 dark:text-white mb-2">Ahli</h3>
+         <p class="text-xs text-slate-500 dark:text-slate-400 mb-4 font-semibold">Selesaikan 20 tugas</p>
+         <div id="achievement-expert" class="text-sm font-bold text-yellow-600 dark:text-yellow-400">
+          0/20
+         </div>
+        </div>
+        <div class="achievement-item bg-white dark:bg-slate-800 rounded-2xl p-6 border-2 border-slate-200 dark:border-slate-700 text-center hover:shadow-lg smooth-transition shadow-sm">
+         <div class="text-5xl mb-4">
+          🏆
+         </div>
+         <h3 class="font-black text-slate-900 dark:text-white mb-2">Juara</h3>
+         <p class="text-xs text-slate-500 dark:text-slate-400 mb-4 font-semibold">Selesaikan 50 tugas</p>
+         <div id="achievement-champion" class="text-sm font-bold text-purple-600 dark:text-purple-400">
+          0/50
+         </div>
+        </div>
+        <div class="achievement-item bg-white dark:bg-slate-800 rounded-2xl p-6 border-2 border-slate-200 dark:border-slate-700 text-center hover:shadow-lg smooth-transition shadow-sm">
+         <div class="text-5xl mb-4">
+          🌟
+         </div>
+         <h3 class="font-black text-slate-900 dark:text-white mb-2">Bintang</h3>
+         <p class="text-xs text-slate-500 dark:text-slate-400 mb-4 font-semibold">3 hari berturut-turut</p>
+         <div id="achievement-star" class="text-sm font-bold text-pink-600 dark:text-pink-400">
+          Terkunci
+         </div>
+        </div>
+        <div class="achievement-item bg-white dark:bg-slate-800 rounded-2xl p-6 border-2 border-slate-200 dark:border-slate-700 text-center hover:shadow-lg smooth-transition shadow-sm">
+         <div class="text-5xl mb-4">
+          🎪
+         </div>
+         <h3 class="font-black text-slate-900 dark:text-white mb-2">Legenda</h3>
+         <p class="text-xs text-slate-500 dark:text-slate-400 mb-4 font-semibold">7 hari berturut-turut</p>
+         <div id="achievement-legend" class="text-sm font-bold text-indigo-600 dark:text-indigo-400">
+          Terkunci
+         </div>
+        </div>
+        <div class="achievement-item bg-white dark:bg-slate-800 rounded-2xl p-6 border-2 border-slate-200 dark:border-slate-700 text-center hover:shadow-lg smooth-transition shadow-sm">
+         <div class="text-5xl mb-4">
+          💎
+         </div>
+         <h3 class="font-black text-slate-900 dark:text-white mb-2">Berlian</h3>
+         <p class="text-xs text-slate-500 dark:text-slate-400 mb-4 font-semibold">30 hari berturut-turut</p>
+         <div id="achievement-diamond" class="text-sm font-bold text-cyan-600 dark:text-cyan-400">
+          Terkunci
+         </div>
+        </div>
+       </div>
+      </div><!-- Stats View -->
+      <div id="view-stats" class="view-content p-6 max-w-5xl mx-auto hidden fade-in">
+       <h2 class="text-4xl font-black bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent mb-10">Statistik</h2>
+       <div class="grid grid-cols-1 md:grid-cols-2 gap-8"><!-- Weekly Overview -->
+        <div class="bg-white dark:bg-slate-800 rounded-2xl p-8 border-2 border-slate-200 dark:border-slate-700 shadow-sm">
+         <h3 class="text-xl font-black text-slate-900 dark:text-white mb-6">Ringkasan Minggu Ini</h3>
+         <div class="space-y-5">
+          <div>
+           <div class="flex justify-between text-sm mb-2">
+            <span class="text-slate-600 dark:text-slate-400 font-semibold">✅ Tugas Selesai</span> <span id="weekly-completed" class="font-black text-green-600 dark:text-green-400">0</span>
+           </div>
+           <div class="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-3">
+            <div id="weekly-completed-bar" class="bg-gradient-to-r from-green-500 to-emerald-600 h-3 rounded-full" style="width: 0%"></div>
+           </div>
+          </div>
+          <div>
+           <div class="flex justify-between text-sm mb-2">
+            <span class="text-slate-600 dark:text-slate-400 font-semibold">⏳ Tugas Tertunda</span> <span id="weekly-pending" class="font-black text-yellow-600 dark:text-yellow-400">0</span>
+           </div>
+           <div class="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-3">
+            <div id="weekly-pending-bar" class="bg-gradient-to-r from-yellow-500 to-amber-600 h-3 rounded-full" style="width: 0%"></div>
+           </div>
+          </div>
+         </div>
+        </div><!-- Category Distribution -->
+        <div class="bg-white dark:bg-slate-800 rounded-2xl p-8 border-2 border-slate-200 dark:border-slate-700 shadow-sm">
+         <h3 class="text-xl font-black text-slate-900 dark:text-white mb-6">Distribusi Kategori</h3>
+         <div id="category-stats" class="space-y-4">
+          <!-- Stats will be rendered here -->
+         </div>
+        </div><!-- Priority Distribution -->
+        <div class="bg-white dark:bg-slate-800 rounded-2xl p-8 border-2 border-slate-200 dark:border-slate-700 shadow-sm">
+         <h3 class="text-xl font-black text-slate-900 dark:text-white mb-6">Distribusi Prioritas</h3>
+         <div class="space-y-4">
+          <div class="flex items-center justify-between"><span class="text-slate-600 dark:text-slate-400 font-semibold">🔴 Tinggi</span>
+           <div class="flex items-center gap-3">
+            <div class="w-28 bg-slate-200 dark:bg-slate-700 rounded-full h-3">
+             <div id="priority-high-bar" class="bg-gradient-to-r from-red-500 to-pink-600 h-3 rounded-full" style="width: 0%"></div>
+            </div><span id="priority-high-count" class="font-black text-slate-900 dark:text-white min-w-8 text-right">0</span>
+           </div>
+          </div>
+          <div class="flex items-center justify-between"><span class="text-slate-600 dark:text-slate-400 font-semibold">🟡 Sedang</span>
+           <div class="flex items-center gap-3">
+            <div class="w-28 bg-slate-200 dark:bg-slate-700 rounded-full h-3">
+             <div id="priority-medium-bar" class="bg-gradient-to-r from-yellow-500 to-amber-600 h-3 rounded-full" style="width: 0%"></div>
+            </div><span id="priority-medium-count" class="font-black text-slate-900 dark:text-white min-w-8 text-right">0</span>
+           </div>
+          </div>
+          <div class="flex items-center justify-between"><span class="text-slate-600 dark:text-slate-400 font-semibold">🟢 Rendah</span>
+           <div class="flex items-center gap-3">
+            <div class="w-28 bg-slate-200 dark:bg-slate-700 rounded-full h-3">
+             <div id="priority-low-bar" class="bg-gradient-to-r from-green-500 to-emerald-600 h-3 rounded-full" style="width: 0%"></div>
+            </div><span id="priority-low-count" class="font-black text-slate-900 dark:text-white min-w-8 text-right">0</span>
+           </div>
+          </div>
+         </div>
+        </div><!-- Completion Rate -->
+        <div class="bg-white dark:bg-slate-800 rounded-2xl p-8 border-2 border-slate-200 dark:border-slate-700 shadow-sm">
+         <h3 class="text-xl font-black text-slate-900 dark:text-white mb-6">Tingkat Penyelesaian</h3>
+         <div id="completion-chart" class="flex items-end justify-center gap-2 h-40 mb-6">
+          <!-- Bar chart will be rendered here -->
+         </div>
+         <div class="text-center">
+          <p id="completion-rate" class="text-4xl font-black bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">0%</p>
+          <p class="text-sm text-slate-600 dark:text-slate-400 mt-2 font-semibold">Rata-rata penyelesaian</p>
+         </div>
+        </div>
+       </div>
+      </div><!-- Settings View -->
+      <div id="view-settings" class="view-content p-6 max-w-3xl mx-auto hidden fade-in">
+       <h2 class="text-4xl font-black bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent mb-10">Pengaturan</h2>
+       <div class="space-y-8"><!-- Notifications -->
+        <div class="bg-white dark:bg-slate-800 rounded-2xl p-8 border-2 border-slate-200 dark:border-slate-700 shadow-sm">
+         <h3 class="text-xl font-black text-slate-900 dark:text-white mb-6">🔔 Notifikasi</h3>
+         <div class="space-y-4"><label class="flex items-center gap-4 cursor-pointer p-3 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 smooth-transition"> <input type="checkbox" id="notify-on-time" class="w-5 h-5 rounded accent-blue-600" checked> <span class="text-slate-700 dark:text-slate-300 font-semibold">Notifikasi saat tugas dimulai</span> </label> <label class="flex items-center gap-4 cursor-pointer p-3 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 smooth-transition"> <input type="checkbox" id="notify-pomodoro" class="w-5 h-5 rounded accent-blue-600" checked> <span class="text-slate-700 dark:text-slate-300 font-semibold">Notifikasi saat Pomodoro selesai</span> </label> <label class="flex items-center gap-4 cursor-pointer p-3 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 smooth-transition"> <input type="checkbox" id="notify-achievement" class="w-5 h-5 rounded accent-blue-600" checked> <span class="text-slate-700 dark:text-slate-300 font-semibold">Notifikasi pencapaian baru</span> </label>
+         </div>
+        </div><!-- Theme -->
+        <div class="bg-white dark:bg-slate-800 rounded-2xl p-8 border-2 border-slate-200 dark:border-slate-700 shadow-sm">
+         <h3 class="text-xl font-black text-slate-900 dark:text-white mb-6">🎨 Tema</h3>
+         <div class="space-y-4"><label class="flex items-center gap-4 cursor-pointer p-3 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 smooth-transition"> <input type="radio" name="theme" value="auto" class="w-5 h-5 accent-blue-600" checked> <span class="text-slate-700 dark:text-slate-300 font-semibold">Otomatis</span> </label> <label class="flex items-center gap-4 cursor-pointer p-3 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 smooth-transition"> <input type="radio" name="theme" value="light" class="w-5 h-5 accent-blue-600"> <span class="text-slate-700 dark:text-slate-300 font-semibold">Terang</span> </label> <label class="flex items-center gap-4 cursor-pointer p-3 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 smooth-transition"> <input type="radio" name="theme" value="dark" class="w-5 h-5 accent-blue-600"> <span class="text-slate-700 dark:text-slate-300 font-semibold">Gelap</span> </label>
+         </div>
+        </div><!-- Data Management -->
+        <div class="bg-white dark:bg-slate-800 rounded-2xl p-8 border-2 border-slate-200 dark:border-slate-700 shadow-sm">
+         <h3 class="text-xl font-black text-slate-900 dark:text-white mb-6">📊 Manajemen Data</h3><button id="export-data-btn" class="w-full px-6 py-3 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white rounded-xl font-semibold smooth-transition shadow-md mb-4 flex items-center justify-center gap-2"> <i data-lucide="download" class="w-5 h-5"></i>Ekspor Data </button> <button id="clear-data-btn" class="w-full px-6 py-3 bg-gradient-to-r from-red-500 to-pink-600 hover:from-red-600 hover:to-pink-700 text-white rounded-xl font-semibold smooth-transition shadow-md flex items-center justify-center gap-2"> <i data-lucide="trash-2" class="w-5 h-5"></i>Hapus Semua Data </button>
+        </div><!-- About -->
+        <div class="bg-gradient-to-br from-blue-100 to-indigo-100 dark:from-slate-800 dark:to-slate-700 rounded-2xl p-8 border-2 border-blue-200 dark:border-slate-600 shadow-sm">
+         <h3 class="text-xl font-black text-slate-900 dark:text-white mb-4">ℹ️ Tentang</h3>
+         <p class="text-slate-700 dark:text-slate-300 font-semibold mb-2">Daily Planner Pro v1.0</p>
+         <p class="text-slate-600 dark:text-slate-400 text-sm">Aplikasi perencanaan harian yang membantu Anda mengelola tugas, meningkatkan produktivitas, dan mencapai tujuan dengan lebih efektif. Dilengkapi dengan Pomodoro timer, catatan, dan sistem achievement untuk memotivasi Anda. ✨</p>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div><!-- Notification Toast -->
+  <div id="notification" class="fixed bottom-6 right-6 px-6 py-4 rounded-xl shadow-2xl hidden notification-toast z-40 flex items-center gap-3 font-semibold border-l-4"><i data-lucide="check-circle" class="w-5 h-5"></i> <span id="notification-text">Berhasil!</span>
+  </div>
+  <script>
+    // ===== ELEMENT SDK INITIALIZATION =====
+    const defaultConfig = {
+      app_title: "Daily Planner Pro",
+      welcome_text: "Atur harimu dengan baik!"
+    };
+
+    let config = { ...defaultConfig };
+
+    const elementHandler = {
+      defaultConfig,
+      onConfigChange: async (newConfig) => {
+        config = newConfig;
+        document.getElementById('app-title').textContent = config.app_title;
+        document.getElementById('welcome-text').textContent = config.welcome_text;
+      },
+      mapToCapabilities: () => ({
+        recolorables: [],
+        borderables: [],
+        fontEditable: undefined,
+        fontSizeable: undefined
+      }),
+      mapToEditPanelValues: () => new Map([
+        ['app_title', config.app_title],
+        ['welcome_text', config.welcome_text]
+      ])
+    };
+
+    if (window.elementSdk) {
+      window.elementSdk.init(elementHandler);
+    }
+
+    // ===== DATA SDK INITIALIZATION =====
+    let allTasks = [];
+    let allNotes = [];
+    let currentDate = new Date();
+    let pomodoroCount = 0;
+    let streak = 0;
+
+    const dataHandler = {
+      onDataChanged(data) {
+        allTasks = data.filter(item => item.type === 'task') || [];
+        allNotes = data.filter(item => item.type === 'note') || [];
+        renderTodayView();
+        updateStats();
+      }
+    };
+
+    async function initDataSDK() {
+      if (window.dataSdk) {
+        const result = await window.dataSdk.init(dataHandler);
+        if (!result.isOk) {
+          console.error('Failed to initialize data SDK');
+        }
+      }
+    }
+
+    initDataSDK();
+
+    // ===== UTILITIES =====
+    function showNotification(message, type = 'success') {
+      const notif = document.getElementById('notification');
+      notif.className = `fixed bottom-6 right-6 px-6 py-4 rounded-xl shadow-2xl notification-toast z-40 flex items-center gap-3 font-semibold border-l-4 ${
+        type === 'success' ? 'bg-green-600 text-white border-green-400' : 
+        type === 'error' ? 'bg-red-600 text-white border-red-400' : 
+        'bg-blue-600 text-white border-blue-400'
+      }`;
+      document.getElementById('notification-text').textContent = message;
+      notif.classList.remove('hidden');
+      setTimeout(() => notif.classList.add('hidden'), 3000);
+    }
+
+    function formatTime(date) {
+      return date.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function formatDate(date) {
+      return date.toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    }
+
+    function getGreeting() {
+      const hour = new Date().getHours();
+      if (hour < 12) return 'Selamat pagi! 🌅';
+      if (hour < 17) return 'Selamat siang! ☀️';
+      if (hour < 19) return 'Selamat sore! 🌄';
+      return 'Selamat malam! 🌙';
+    }
+
+    // ===== THEME MANAGEMENT =====
+    function initTheme() {
+      const savedTheme = localStorage.getItem('theme') || 'auto';
+      applyTheme(savedTheme);
+    }
+
+    function applyTheme(theme) {
+      const html = document.documentElement;
+      if (theme === 'dark') {
+        html.classList.add('dark');
+      } else if (theme === 'light') {
+        html.classList.remove('dark');
+      } else {
+        if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          html.classList.add('dark');
+        } else {
+          html.classList.remove('dark');
+        }
+      }
+      localStorage.setItem('theme', theme);
+      document.querySelectorAll('input[name="theme"]').forEach(r => r.checked = r.value === theme);
+      lucide.createIcons();
+    }
+
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      const html = document.documentElement;
+      const newTheme = html.classList.contains('dark') ? 'light' : 'dark';
+      applyTheme(newTheme);
+    });
+
+    document.querySelectorAll('input[name="theme"]').forEach(radio => {
+      radio.addEventListener('change', (e) => applyTheme(e.target.value));
+    });
+
+    // ===== TASK MANAGEMENT =====
+    let categories = JSON.parse(localStorage.getItem('categories')) || ['Belajar', 'Olahraga', 'Hiburan', 'Pekerjaan', 'Lainnya'];
+    let selectedCategory = categories[0];
+
+    function getCategoryColor(category) {
+      const colors = {
+        'Belajar': '#3b82f6',
+        'Olahraga': '#ef4444',
+        'Hiburan': '#f59e0b',
+        'Pekerjaan': '#8b5cf6',
+        'Lainnya': '#06b6d4'
+      };
+      return colors[category] || '#6b7280';
+    }
+
+    function updateCategoryList() {
+      const list = document.getElementById('category-list');
+      list.innerHTML = categories.map(cat => `
+        <button type="button" class="category-btn px-4 py-2 rounded-full text-xs font-black smooth-transition ${
+          cat === selectedCategory
+            ? 'text-white'
+            : 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600'
+        }" data-category="${cat}" style="${cat === selectedCategory ? `background-color: ${getCategoryColor(cat)};` : ''}">${cat}</button>
+      `).join('');
+
+      document.querySelectorAll('.category-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedCategory = btn.dataset.category;
+          updateCategoryList();
+        });
+      });
+    }
+
+    document.getElementById('add-category-btn').addEventListener('click', () => {
+      const input = document.getElementById('category-input');
+      if (input.value.trim()) {
+        if (!categories.includes(input.value)) {
+          categories.push(input.value);
+          localStorage.setItem('categories', JSON.stringify(categories));
+          updateCategoryList();
+          showNotification(`✨ Kategori "${input.value}" ditambahkan!`);
+        }
+        input.value = '';
+      }
+    });
+
+    // Task Modal
+    document.getElementById('add-task-btn').addEventListener('click', () => {
+      document.getElementById('task-date').valueAsDate = new Date();
+      document.getElementById('add-task-modal').classList.remove('hidden');
+      updateCategoryList();
+    });
+
+    document.getElementById('close-modal-btn').addEventListener('click', () => {
+      document.getElementById('add-task-modal').classList.add('hidden');
+    });
+
+    document.getElementById('add-task-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'add-task-modal') {
+        document.getElementById('add-task-modal').classList.add('hidden');
+      }
+    });
+
+    document.getElementById('task-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const title = document.getElementById('task-title').value;
+      const desc = document.getElementById('task-desc').value;
+      const time = document.getElementById('task-time').value;
+      const priority = document.getElementById('task-priority').value;
+      const date = document.getElementById('task-date').value;
+
+      if (!title) {
+        showNotification('❌ Masukkan judul tugas!', 'error');
+        return;
+      }
+
+      if (!date) {
+        showNotification('❌ Pilih tanggal!', 'error');
+        return;
+      }
+
+      const task = {
+        type: 'task',
+        id: Date.now().toString(),
+        title,
+        description: desc,
+        time: time || '00:00',
+        category: selectedCategory,
+        priority,
+        date: date,
+        completed: false,
+        createdAt: new Date().toISOString()
+      };
+
+      if (window.dataSdk) {
+        const result = await window.dataSdk.create(task);
+        if (!result.isOk) {
+          showNotification('❌ Gagal menambah tugas!', 'error');
+          return;
+        }
+      } else {
+        allTasks.push(task);
+        renderTodayView();
+      }
+
+      showNotification('✅ Tugas berhasil ditambahkan!');
+      document.getElementById('add-task-modal').classList.add('hidden');
+      document.getElementById('task-form').reset();
+    });
+
+    function renderTodayView() {
+      const today = new Date().toISOString().split('T')[0];
+      const todayTasks = allTasks.filter(t => t.date === today).sort((a, b) => a.time.localeCompare(b.time));
+
+      document.getElementById('today-date').textContent = formatDate(new Date());
+      document.getElementById('today-greeting').textContent = getGreeting();
+
+      const container = document.getElementById('tasks-container');
+      const emptyState = document.getElementById('empty-state');
+
+      if (todayTasks.length === 0) {
+        container.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        document.getElementById('task-count').textContent = '0';
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      document.getElementById('task-count').textContent = todayTasks.length;
+
+      container.innerHTML = todayTasks.map(task => `
+        <div class="task-card bg-white dark:bg-slate-800 rounded-xl p-6 border-2 border-slate-200 dark:border-slate-700 hover:shadow-lg hover:border-blue-300 dark:hover:border-blue-600">
+          <div class="flex items-start gap-4">
+            <input type="checkbox" class="task-checkbox w-6 h-6 rounded accent-blue-600 mt-1 cursor-pointer" data-id="${task.__backendId || task.id}" ${task.completed ? 'checked' : ''}>
+            <div class="flex-1">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <h3 class="text-lg font-black text-slate-900 dark:text-white ${task.completed ? 'line-through text-slate-400' : ''}">${task.title}</h3>
+                  ${task.description ? `<p class="text-sm text-slate-600 dark:text-slate-400 mt-2">${task.description}</p>` : ''}
+                </div>
+                <button class="task-delete p-2 text-slate-400 hover:text-red-600 dark:hover:text-red-400 smooth-transition" data-id="${task.__backendId || task.id}">
+                  <i data-lucide="trash-2" class="w-5 h-5"></i>
+                </button>
+              </div>
+              <div class="flex flex-wrap items-center gap-3 mt-4">
+                <span class="category-badge" style="background-color: ${getCategoryColor(task.category)}22; color: ${getCategoryColor(task.category)}">${task.category}</span>
+                <span class="text-sm text-slate-500 dark:text-slate-400 flex items-center gap-1 font-semibold">
+                  <i data-lucide="clock" class="w-4 h-4"></i>${task.time}
+                </span>
+                <span class="text-xs px-3 py-1 rounded-full font-black ${
+                  task.priority === 'high' ? 'bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-200' :
+                  task.priority === 'medium' ? 'bg-yellow-100 dark:bg-yellow-900 text-yellow-700 dark:text-yellow-200' :
+                  'bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-200'
+                }">
+                  ${task.priority === 'high' ? '🔴 Tinggi' : task.priority === 'medium' ? '🟡 Sedang' : '🟢 Rendah'}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      lucide.createIcons();
+
+      document.querySelectorAll('.task-checkbox').forEach(checkbox => {
+        checkbox.addEventListener('change', async (e) => {
+          const task = allTasks.find(t => (t.__backendId || t.id) === e.target.dataset.id);
+          if (task) {
+            task.completed = e.target.checked;
+            if (window.dataSdk && task.__backendId) {
+              await window.dataSdk.update(task);
+            }
+            renderTodayView();
+            updateAchievements();
+            showNotification(e.target.checked ? '✅ Tugas selesai!' : '↩️ Tugas dibatalkan');
+          }
+        });
+      });
+
+      document.querySelectorAll('.task-delete').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+          const taskId = e.currentTarget.dataset.id;
+          const task = allTasks.find(t => (t.__backendId || t.id) === taskId);
+          if (task && window.dataSdk && task.__backendId) {
+            await window.dataSdk.delete(task);
+            showNotification('🗑️ Tugas dihapus');
+          }
+        });
+      });
+    }
+
+    // ===== CALENDAR MANAGEMENT =====
+    let currentMonth = new Date();
+    let selectedDateForDetail = null;
+
+    function renderCalendar() {
+      const year = currentMonth.getFullYear();
+      const month = currentMonth.getMonth();
+
+      document.getElementById('calendar-month-year').textContent = currentMonth.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const daysInPrevMonth = new Date(year, month, 0).getDate();
+
+      const container = document.getElementById('calendar-days');
+      container.innerHTML = '';
+
+      for (let i = firstDay - 1; i >= 0; i--) {
+        const day = daysInPrevMonth - i;
+        const elem = document.createElement('div');
+        elem.className = 'calendar-day text-slate-400 dark:text-slate-600 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700';
+        elem.textContent = day;
+        container.appendChild(elem);
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const elem = document.createElement('div');
+        const date = new Date(year, month, day);
+        const dateStr = date.toISOString().split('T')[0];
+        const tasksCount = allTasks.filter(t => t.date === dateStr).length;
+        const completedCount = allTasks.filter(t => t.date === dateStr && t.completed).length;
+
+        const isToday = new Date().toISOString().split('T')[0] === dateStr;
+        elem.className = `calendar-day border-2 ${isToday ? 'bg-gradient-to-br from-blue-500 to-indigo-600 text-white border-blue-400 shadow-lg' : 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white border-slate-200 dark:border-slate-700 hover:border-blue-400'} cursor-pointer`;
+        
+        const content = document.createElement('div');
+        content.className = 'relative w-full h-full flex flex-col items-center justify-center';
+        content.innerHTML = `
+          <div class="text-sm font-black">${day}</div>
+          ${tasksCount > 0 ? `<div class="text-xs font-bold mt-1">${completedCount}/${tasksCount}</div>` : ''}
+          ${tasksCount > 0 ? `<div class="task-count-badge">${tasksCount}</div>` : ''}
+        `;
+        elem.appendChild(content);
+
+        elem.addEventListener('click', () => {
+          selectedDateForDetail = dateStr;
+          showTasksForDate(dateStr);
+        });
+
+        container.appendChild(elem);
+      }
+
+      const totalCells = container.children.length;
+      const remainingCells = 42 - totalCells;
+      for (let day = 1; day <= remainingCells; day++) {
+        const elem = document.createElement('div');
+        elem.className = 'calendar-day text-slate-400 dark:text-slate-600 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700';
+        elem.textContent = day;
+        container.appendChild(elem);
+      }
+
+      lucide.createIcons();
+    }
+
+    function showTasksForDate(dateStr) {
+      const tasksForDate = allTasks.filter(t => t.date === dateStr);
+      if (tasksForDate.length === 0) {
+        showNotification('Tidak ada tugas pada tanggal ini', 'info');
+        return;
+      }
+
+      const task = tasksForDate[0];
+      document.getElementById('detail-title').textContent = `${tasksForDate.length} Tugas - ${new Date(dateStr).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' })}`;
+      document.getElementById('detail-desc').innerHTML = tasksForDate.map((t, i) => `<div class="flex items-start gap-2">
+        <input type="checkbox" class="task-quick-check w-4 h-4 rounded accent-blue-600 mt-0.5" data-id="${t.__backendId || t.id}" ${t.completed ? 'checked' : ''}>
+        <div class="flex-1">
+          <div class="font-semibold text-slate-900 dark:text-white">${t.title}</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">${t.time || '--:--'} • ${t.category}</div>
+        </div>
+      </div>`).join('');
+
+      document.querySelectorAll('.task-quick-check').forEach(cb => {
+        cb.addEventListener('change', async (e) => {
+          const t = allTasks.find(x => (x.__backendId || x.id) === e.target.dataset.id);
+          if (t) {
+            t.completed = e.target.checked;
+            if (window.dataSdk && t.__backendId) {
+              await window.dataSdk.update(t);
+            }
+          }
+        });
+      });
+
+      document.getElementById('task-detail-modal').classList.remove('hidden');
+    }
+
+    function renderWeekView() {
+      const today = new Date();
+      const weekStart = new Date(today);
+      weekStart.setDate(today.getDate() - today.getDay());
+
+      const weekView = document.getElementById('week-view');
+      weekView.innerHTML = '';
+
+      for (let i = 0; i < 7; i++) {
+        const date = new Date(weekStart);
+        date.setDate(weekStart.getDate() + i);
+        const dateStr = date.toISOString().split('T')[0];
+        const dayTasks = allTasks.filter(t => t.date === dateStr).sort((a, b) => a.time.localeCompare(b.time));
+
+        const dayLabel = date.toLocaleDateString('id-ID', { weekday: 'short', day: '2-digit', month: 'short' });
+        const isToday = new Date().toISOString().split('T')[0] === dateStr;
+
+        const dayDiv = document.createElement('div');
+        dayDiv.className = `${isToday ? 'bg-gradient-to-r from-blue-100 to-indigo-100 dark:from-slate-700 dark:to-slate-600 border-l-4 border-blue-600' : 'bg-white dark:bg-slate-800'} rounded-xl p-6 border border-slate-200 dark:border-slate-700`;
+
+        dayDiv.innerHTML = `
+          <h3 class="text-lg font-black mb-4 ${isToday ? 'text-blue-700 dark:text-blue-300' : 'text-slate-900 dark:text-white'}">${dayLabel}</h3>
+          <div class="space-y-2">
+            ${dayTasks.length > 0 ? dayTasks.map(t => `
+              <div class="flex items-center gap-3 p-3 rounded-lg bg-slate-50 dark:bg-slate-700">
+                <input type="checkbox" class="task-week-check w-4 h-4 rounded accent-blue-600" data-id="${t.__backendId || t.id}" ${t.completed ? 'checked' : ''}>
+                <div class="flex-1">
+                  <div class="text-sm font-semibold text-slate-900 dark:text-white ${t.completed ? 'line-through text-slate-400' : ''}">${t.title}</div>
+                  <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${t.time}</div>
+                </div>
+              </div>
+            `).join('') : '<p class="text-sm text-slate-400 italic">Tidak ada tugas</p>'}
+          </div>
+        `;
+
+        weekView.appendChild(dayDiv);
+      }
+
+      document.querySelectorAll('.task-week-check').forEach(cb => {
+        cb.addEventListener('change', async (e) => {
+          const t = allTasks.find(x => (x.__backendId || x.id) === e.target.dataset.id);
+          if (t) {
+            t.completed = e.target.checked;
+            if (window.dataSdk && t.__backendId) {
+              await window.dataSdk.update(t);
+            }
+          }
+        });
+      });
+
+      lucide.createIcons();
+    }
+
+    document.getElementById('prev-month').addEventListener('click', () => {
+      currentMonth.setMonth(currentMonth.getMonth() - 1);
+      renderCalendar();
+    });
+
+    document.getElementById('next-month').addEventListener('click', () => {
+      currentMonth.setMonth(currentMonth.getMonth() + 1);
+      renderCalendar();
+    });
+
+    document.querySelectorAll('.calendar-view-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const view = btn.dataset.view;
+        document.querySelectorAll('.calendar-view-btn').forEach(b => {
+          b.classList.remove('bg-gradient-to-r', 'from-blue-500', 'to-indigo-600', 'text-white', 'shadow-md');
+          b.classList.add('text-slate-600', 'dark:text-slate-400', 'hover:bg-slate-100', 'dark:hover:bg-slate-700');
+        });
+        btn.classList.add('bg-gradient-to-r', 'from-blue-500', 'to-indigo-600', 'text-white', 'shadow-md');
+        btn.classList.remove('text-slate-600', 'dark:text-slate-400', 'hover:bg-slate-100', 'dark:hover:bg-slate-700');
+
+        if (view === 'month') {
+          document.getElementById('month-calendar').classList.remove('hidden');
+          document.getElementById('week-calendar').classList.add('hidden');
+          renderCalendar();
+        } else {
+          document.getElementById('month-calendar').classList.add('hidden');
+          document.getElementById('week-calendar').classList.remove('hidden');
+          renderWeekView();
+        }
+      });
+    });
+
+    document.getElementById('detail-close').addEventListener('click', () => {
+      document.getElementById('task-detail-modal').classList.add('hidden');
+    });
+
+    document.getElementById('detail-delete').addEventListener('click', async () => {
+      if (selectedDateForDetail) {
+        const tasksForDate = allTasks.filter(t => t.date === selectedDateForDetail);
+        for (const task of tasksForDate) {
+          if (window.dataSdk && task.__backendId) {
+            await window.dataSdk.delete(task);
+          }
+        }
+        document.getElementById('task-detail-modal').classList.add('hidden');
+        renderCalendar();
+        showNotification('🗑️ Semua tugas di tanggal ini dihapus');
+      }
+    });
+
+    // ===== POMODORO TIMER =====
+    let pomodoroSeconds = 25 * 60;
+    let isRunning = false;
+    let timerInterval;
+    let isBreak = false;
+
+    function updatePomodoroDisplay() {
+      const mins = Math.floor(pomodoroSeconds / 60);
+      const secs = pomodoroSeconds % 60;
+      document.getElementById('pomodoro-timer').textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    document.getElementById('pomodoro-start').addEventListener('click', () => {
+      if (isRunning) return;
+      isRunning = true;
+      document.getElementById('pomodoro-start').disabled = true;
+      document.getElementById('pomodoro-pause').disabled = false;
+      document.getElementById('pomodoro-stage').textContent = isBreak ? 'Istirahat... Ambil nafas! 😌' : 'Fokus... Jangan terganggu! 🎯';
+
+      timerInterval = setInterval(() => {
+        pomodoroSeconds--;
+        updatePomodoroDisplay();
+
+        if (pomodoroSeconds === 0) {
+          clearInterval(timerInterval);
+          isRunning = false;
+          
+          if (!isBreak) {
+            pomodoroCount++;
+            document.getElementById('pomodoro-count').textContent = pomodoroCount;
+            localStorage.setItem('pomodoroCount', pomodoroCount);
+            showNotification('✅ Sesi Pomodoro selesai! Istirahat sekarang 🎉');
+            pomodoroSeconds = parseInt(document.getElementById('break-duration').value) * 60;
+            isBreak = true;
+          } else {
+            showNotification('⏰ Waktu istirahat habis! Mulai sesi baru?');
+            pomodoroSeconds = parseInt(document.getElementById('focus-duration').value) * 60;
+            isBreak = false;
+          }
+          
+          updatePomodoroDisplay();
+          document.getElementById('pomodoro-start').disabled = false;
+          document.getElementById('pomodoro-pause').disabled = true;
+          document.getElementById('pomodoro-stage').textContent = 'Siap untuk fokus?';
+          updateAchievements();
+        }
+      }, 1000);
+    });
+
+    document.getElementById('pomodoro-pause').addEventListener('click', () => {
+      clearInterval(timerInterval);
+      isRunning = false;
+      document.getElementById('pomodoro-start').disabled = false;
+      document.getElementById('pomodoro-pause').disabled = true;
+      document.getElementById('pomodoro-stage').textContent = 'Dijeda... 👆 Klik Mulai untuk melanjutkan';
+    });
+
+    document.getElementById('pomodoro-reset').addEventListener('click', () => {
+      clearInterval(timerInterval);
+      isRunning = false;
+      pomodoroSeconds = 25 * 60;
+      isBreak = false;
+      updatePomodoroDisplay();
+      document.getElementById('pomodoro-start').disabled = false;
+      document.getElementById('pomodoro-pause').disabled = true;
+      document.getElementById('pomodoro-stage').textContent = 'Siap untuk fokus?';
+    });
+
+    document.getElementById('focus-duration').addEventListener('change', (e) => {
+      if (!isRunning && !isBreak) {
+        pomodoroSeconds = parseInt(e.target.value) * 60;
+        updatePomodoroDisplay();
+      }
+    });
+
+    document.getElementById('break-duration').addEventListener('change', (e) => {
+      if (!isRunning && isBreak) {
+        pomodoroSeconds = parseInt(e.target.value) * 60;
+        updatePomodoroDisplay();
+      }
+    });
+
+    pomodoroCount = parseInt(localStorage.getItem('pomodoroCount')) || 0;
+    document.getElementById('pomodoro-count').textContent = pomodoroCount;
+
+    // ===== NOTES MANAGEMENT =====
+    const noteColors = ['bg-yellow-200', 'bg-pink-200', 'bg-blue-200', 'bg-green-200', 'bg-purple-200', 'bg-orange-200'];
+
+    document.getElementById('add-note-btn').addEventListener('click', () => {
+      const title = prompt('📝 Judul catatan:');
+      if (title) {
+        const color = noteColors[Math.floor(Math.random() * noteColors.length)];
+        const note = {
+          type: 'note',
+          id: Date.now().toString(),
+          title,
+          content: '',
+          color: color,
+          createdAt: new Date().toISOString()
+        };
+
+        if (window.dataSdk) {
+          window.dataSdk.create(note);
+        } else {
+          allNotes.push(note);
+          renderNotes();
+        }
+        showNotification('✅ Catatan berhasil dibuat!');
+      }
+    });
+
+    function renderNotes() {
+      const container = document.getElementById('notes-container');
+      const emptyState = document.getElementById('notes-empty');
+
+      if (allNotes.length === 0) {
+        container.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      container.innerHTML = allNotes.map(note => `
+        <div class="note-card ${note.color} dark:bg-slate-700 rounded-xl p-6 shadow-md hover:shadow-xl smooth-transition border-2 border-opacity-50 ${note.color.replace('bg-', 'border-').replace('200', '400')}">
+          <h3 class="text-lg font-black text-slate-900 dark:text-white mb-4">${note.title}</h3>
+          <textarea class="w-full bg-transparent text-slate-700 dark:text-slate-300 resize-none focus:outline-none text-sm font-medium" rows="6" placeholder="Tulis catatan di sini..." data-id="${note.__backendId || note.id}">${note.content || ''}</textarea>
+          <div class="mt-4 flex gap-2 justify-end">
+            <button class="note-delete text-slate-500 hover:text-red-600 dark:hover:text-red-400 smooth-transition p-2 hover:bg-red-50 dark:hover:bg-red-900 rounded-lg" data-id="${note.__backendId || note.id}" title="Hapus catatan">
+              <i data-lucide="trash-2" class="w-5 h-5"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      lucide.createIcons();
+
+      document.querySelectorAll('textarea[data-id]').forEach(ta => {
+        ta.addEventListener('change', async (e) => {
+          const note = allNotes.find(n => (n.__backendId || n.id) === ta.dataset.id);
+          if (note) {
+            note.content = e.target.value;
+            if (window.dataSdk && note.__backendId) {
+              await window.dataSdk.update(note);
+            }
+          }
+        });
+      });
+
+      document.querySelectorAll('.note-delete').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+          const noteId = e.currentTarget.dataset.id;
+          const note = allNotes.find(n => (n.__backendId || n.id) === noteId);
+          if (note && window.dataSdk && note.__backendId) {
+            await window.dataSdk.delete(note);
+            showNotification('🗑️ Catatan dihapus');
+          }
+        });
+      });
+    }
+
+    // ===== ACHIEVEMENTS =====
+    function updateAchievements() {
+      const completedCount = allTasks.filter(t => t.completed).length;
+
+      document.getElementById('achievement-beginner').textContent = `${Math.min(completedCount, 5)}/5`;
+      if (completedCount >= 5) {
+        document.getElementById('achievement-beginner').classList.add('text-yellow-600', 'dark:text-yellow-400');
+      }
+
+      document.getElementById('achievement-expert').textContent = `${Math.min(completedCount, 20)}/20`;
+      if (completedCount >= 20) {
+        document.getElementById('achievement-expert').classList.add('text-yellow-600', 'dark:text-yellow-400');
+      }
+
+      document.getElementById('achievement-champion').textContent = `${Math.min(completedCount, 50)}/50`;
+      if (completedCount >= 50) {
+        document.getElementById('achievement-champion').classList.add('text-yellow-600', 'dark:text-yellow-400');
+      }
+
+      const today = new Date().toISOString().split('T')[0];
+      const todayCompleted = allTasks.filter(t => t.date === today && t.completed).length;
+      const todayTotal = allTasks.filter(t => t.date === today).length;
+
+      if (todayTotal > 0 && todayCompleted === todayTotal) {
+        streak++;
+        localStorage.setItem('streak', streak);
+      }
+
+      document.getElementById('streak-count').textContent = streak;
+      document.getElementById('streak-info').textContent = `${streak} hari berturut-turut! Pertahankan momentum! 🔥`;
+
+      if (streak >= 3) {
+        document.getElementById('achievement-star').textContent = '✅ Terbuka';
+        document.getElementById('achievement-star').classList.add('text-yellow-600', 'dark:text-yellow-400');
+      }
+
+      if (streak >= 7) {
+        document.getElementById('achievement-legend').textContent = '✅ Terbuka';
+        document.getElementById('achievement-legend').classList.add('text-yellow-600', 'dark:text-yellow-400');
+      }
+
+      if (streak >= 30) {
+        document.getElementById('achievement-diamond').textContent = '✅ Terbuka';
+        document.getElementById('achievement-diamond').classList.add('text-yellow-600', 'dark:text-yellow-400');
+      }
+    }
+
+    // ===== STATISTICS =====
+    function updateStats() {
+      const weekStart = new Date();
+      weekStart.setDate(weekStart.getDate() - weekStart.getDay());
+
+      const weeklyTasks = allTasks.filter(t => {
+        const taskDate = new Date(t.date);
+        return taskDate >= weekStart;
+      });
+
+      const weeklyCompleted = weeklyTasks.filter(t => t.completed).length;
+      const weeklyPending = weeklyTasks.length - weeklyCompleted;
+
+      document.getElementById('weekly-completed').textContent = weeklyCompleted;
+      document.getElementById('weekly-pending').textContent = weeklyPending;
+      document.getElementById('weekly-completed-bar').style.width = weeklyTasks.length ? `${(weeklyCompleted / weeklyTasks.length) * 100}%` : '0%';
+      document.getElementById('weekly-pending-bar').style.width = weeklyTasks.length ? `${(weeklyPending / weeklyTasks.length) * 100}%` : '0%';
+
+      const categoryMap = {};
+      allTasks.forEach(t => {
+        categoryMap[t.category] = (categoryMap[t.category] || 0) + 1;
+      });
+
+      const categoryStats = document.getElementById('category-stats');
+      categoryStats.innerHTML = Object.entries(categoryMap).map(([cat, count]) => `
+        <div class="flex items-center justify-between">
+          <span class="text-sm text-slate-600 dark:text-slate-400 font-semibold">${cat}</span>
+          <div class="flex items-center gap-3">
+            <div class="w-32 bg-slate-200 dark:bg-slate-700 rounded-full h-3">
+              <div class="bg-gradient-to-r from-blue-500 to-indigo-600 h-3 rounded-full" style="width: ${allTasks.length ? (count / allTasks.length) * 100 : 0}%"></div>
+            </div>
+            <span class="font-black text-slate-900 dark:text-white min-w-8 text-right">${count}</span>
+          </div>
+        </div>
+      `).join('');
+
+      const priorities = { high: 0, medium: 0, low: 0 };
+      allTasks.forEach(t => priorities[t.priority]++);
+
+      const totalTasks = allTasks.length;
+      document.getElementById('priority-high-count').textContent = priorities.high;
+      document.getElementById('priority-medium-count').textContent = priorities.medium;
+      document.getElementById('priority-low-count').textContent = priorities.low;
+      document.getElementById('priority-high-bar').style.width = totalTasks ? `${(priorities.high / totalTasks) * 100}%` : '0%';
+      document.getElementById('priority-medium-bar').style.width = totalTasks ? `${(priorities.medium / totalTasks) * 100}%` : '0%';
+      document.getElementById('priority-low-bar').style.width = totalTasks ? `${(priorities.low / totalTasks) * 100}%` : '0%';
+
+      const completionRate = allTasks.length ? Math.round((allTasks.filter(t => t.completed).length / allTasks.length) * 100) : 0;
+      document.getElementById('completion-rate').textContent = `${completionRate}%`;
+
+      const chart = document.getElementById('completion-chart');
+      chart.innerHTML = '';
+      const last7Days = [];
+      for (let i = 6; i >= 0; i--) {
+        const date = new Date();
+        date.setDate(date.getDate() - i);
+        const dateStr = date.toISOString().split('T')[0];
+        const dayTasks = allTasks.filter(t => t.date === dateStr);
+        const dayCompleted = dayTasks.filter(t => t.completed).length;
+        last7Days.push(dayTasks.length > 0 ? (dayCompleted / dayTasks.length) * 100 : 0);
+      }
+
+      const maxHeight = Math.max(...last7Days, 100);
+      last7Days.forEach((percent, index) => {
+        const bar = document.createElement('div');
+        bar.className = 'flex-1 bg-gradient-to-t from-blue-500 to-indigo-600 rounded-t-lg smooth-transition hover:opacity-80';
+        bar.style.height = `${(percent / maxHeight) * 100}%`;
+        bar.title = `${Math.round(percent)}%`;
+        chart.appendChild(bar);
+      });
+
+      lucide.createIcons();
+    }
+
+    // ===== VIEW NAVIGATION =====
+    function switchView(viewName) {
+      document.querySelectorAll('.view-content').forEach(v => v.classList.add('hidden'));
+      document.getElementById(`view-${viewName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn, .mobile-tab').forEach(b => {
+        b.classList.remove('nav-btn-active', 'mobile-tab-active', 'bg-gradient-to-r', 'from-blue-500', 'to-indigo-600', 'text-white', 'shadow-md', 'border-b-2', 'border-blue-600', 'text-blue-600', 'color-blue-600');
+        if (b.dataset.view === viewName) {
+          if (b.classList.contains('mobile-tab')) {
+            b.classList.add('mobile-tab-active', 'border-b-2', 'border-blue-600', 'text-blue-600');
+          } else {
+            b.classList.add('nav-btn-active', 'bg-gradient-to-r', 'from-blue-500', 'to-indigo-600', 'text-white', 'shadow-md');
+          }
+        }
+      });
+
+      if (viewName === 'calendar') renderCalendar();
+      if (viewName === 'notes') renderNotes();
+      if (viewName === 'achievements') updateAchievements();
+      if (viewName === 'stats') updateStats();
+
+      lucide.createIcons();
+    }
+
+    document.querySelectorAll('.nav-btn, .mobile-tab').forEach(btn => {
+      btn.addEventListener('click', () => switchView(btn.dataset.view));
+    });
+
+    // ===== EXPORT/IMPORT =====
+    document.getElementById('export-data-btn').addEventListener('click', () => {
+      const data = {
+        tasks: allTasks,
+        notes: allNotes,
+        categories: categories,
+        pomodoro: pomodoroCount,
+        streak: streak
+      };
+      const json = JSON.stringify(data, null, 2);
+      const blob = new Blob([json], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `daily-planner-${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+      showNotification('📥 Data berhasil diekspor!');
+    });
+
+    document.getElementById('clear-data-btn').addEventListener('click', () => {
+      if (confirm('⚠️ Apakah Anda yakin ingin menghapus SEMUA data? Tindakan ini tidak dapat dibatalkan!')) {
+        allTasks = [];
+        allNotes = [];
+        localStorage.clear();
+        showNotification('🗑️ Semua data berhasil dihapus!');
+        renderTodayView();
+        location.reload();
+      }
+    });
+
+    // ===== INITIALIZATION =====
+    document.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      renderTodayView();
+      updateAchievements();
+      streak = parseInt(localStorage.getItem('streak')) || 0;
+      document.getElementById('streak-count').textContent = streak;
+      lucide.createIcons();
+    });
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daily Planner Pro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&amp;family=Montserrat:wght@500;600;700;800&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body, #app {
+      height: 100%;
+      width: 100%;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      overflow: hidden;
+    }
+
+    h1, h2, h3, h4, h5, h6 {
+      font-family: 'Montserrat', sans-serif;
+    }
+
+    .mono {
+      font-family: 'Space Mono', monospace;
+    }
+
+    .smooth-transition {
+      transition: all 0.3s ease;
+    }
+
+    .fade-in {
+      animation: fadeIn 0.4s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .slide-in {
+      animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+      from { transform: translateX(-100%); }
+      to { transform: translateX(0); }
+    }
+
+    .pulse-icon {
+      animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .task-card {
+      transition: all 0.2s ease;
+    }
+
+    .task-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .category-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .progress-ring {
+      transform: rotate(-90deg);
+    }
+
+    .progress-ring-circle {
+      transition: stroke-dashoffset 0.35s;
+      transform-origin: 50% 50%;
+    }
+
+    .pomodoro-timer {
+      font-size: 3.5rem;
+      font-weight: bold;
+      font-family: 'Courier New', monospace;
+      letter-spacing: 0.1em;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+    }
+
+    .calendar-day {
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+
+    .achievement-badge {
+      position: relative;
+      animation: bounce 0.6s ease;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 3px;
+    }
+
+    .dark ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .notification-toast {
+      animation: slideInUp 0.3s ease;
+    }
+
+    @keyframes slideInUp {
+      from { transform: translateY(100%); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .streak-flame {
+      animation: flame 1s ease-in-out infinite;
+    }
+
+    @keyframes flame {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <div id="app" class="w-full h-full flex flex-col overflow-hidden">
+   <!-- Header -->
+   <header class="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 dark:from-slate-800 dark:via-slate-700 dark:to-slate-600 border-b border-blue-400 dark:border-slate-600 px-6 py-4 flex items-center justify-between shadow-lg">
+    <div>
+     <h1 id="app-title" class="text-3xl font-black text-white">Daily Planner Pro</h1>
+     <p id="welcome-text" class="text-sm text-blue-100 dark:text-slate-300 mt-1 font-medium">Atur harimu dengan baik!</p>
+    </div>
+    <div class="flex items-center gap-4">
+     <!-- Stats -->
+     <div class="hidden sm:flex items-center gap-3 bg-white dark:bg-slate-700 px-4 py-2 rounded-lg">
+      <div class="text-center">
+       <div id="task-count" class="text-xl font-bold bg-gradient-to-r from-blue-500 to-indigo-500 bg-clip-text text-transparent">
+        0
+       </div>
+       <div class="text-xs text-slate-600 dark:text-slate-400">
+        Tugas
+       </div>
+      </div>
+      <div class="w-px h-6 bg-slate-200 dark:bg-slate-600"></div>
+      <div class="text-center">
+       <div id="streak-count" class="text-xl font-bold text-orange-500">
+        0
+       </div>
+       <div class="text-xs text-slate-600 dark:text-slate-400">
+        Streak
+       </div>
+      </div>
+     </div><!-- Theme Toggle --> <button id="theme-toggle" class="p-2 rounded-lg hover:bg-white hover:bg-opacity-20 smooth-transition"> <i data-lucide="sun" class="w-5 h-5 text-yellow-200"></i> </button>
+    </div>
+   </header><!-- Main Content -->
+   <div class="flex-1 overflow-hidden flex">
+    <!-- Sidebar Navigation -->
+    <nav class="hidden md:flex md:w-56 bg-white dark:bg-slate-800 border-r border-slate-200 dark:border-slate-700 flex-col p-4 gap-2 shadow-sm"><button class="nav-btn nav-btn-active w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold smooth-transition bg-gradient-to-r from-blue-500 to-indigo-500 text-white" data-view="today"> <i data-lucide="calendar-today" class="w-5 h-5"></i> <span>Hari Ini</span> </button> <button class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold smooth-transition text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700" data-view="calendar"> <i data-lucide="calendar" class="w-5 h-5"></i> <span>Kalender</span> </button> <button class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold smooth-transition text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700" data-view="pomodoro"> <i data-lucide="timer" class="w-5 h-5"></i> <span>Pomodoro</span> </button> <button class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold smooth-transition text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700" data-view="notes"> <i data-lucide="sticky-note" class="w-5 h-5"></i> <span>Catatan</span> </button> <button class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold smooth-transition text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700" data-view="achievements"> <i data-lucide="award" class="w-5 h-5"></i> <span>Pencapaian</span> </button> <button class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold smooth-transition text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700" data-view="stats"> <i data-lucide="bar-chart-3" class="w-5 h-5"></i> <span>Statistik</span> </button> <button class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold smooth-transition text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700" data-view="settings"> <i data-lucide="settings" class="w-5 h-5"></i> <span>Pengaturan</span> </button>
+    </nav><!-- Views Container -->
+    <div class="flex-1 overflow-hidden flex flex-col">
+     <!-- Mobile Tab Navigation -->
+     <div class="md:hidden flex overflow-x-auto bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700 px-4">
+      <button class="mobile-tab mobile-tab-active flex items-center gap-2 px-3 py-3 text-sm font-medium border-b-2 border-blue-500 whitespace-nowrap" data-view="today"> <i data-lucide="calendar-today" class="w-4 h-4"></i> <span>Hari Ini</span> </button> <button class="mobile-tab flex items-center gap-2 px-3 py-3 text-sm font-medium border-b-2 border-transparent whitespace-nowrap" data-view="calendar"> <i data-lucide="calendar" class="w-4 h-4"></i> <span>Kalender</span> </button> <button class="mobile-tab flex items-center gap-2 px-3 py-3 text-sm font-medium border-b-2 border-transparent whitespace-nowrap" data-view="pomodoro"> <i data-lucide="timer" class="w-4 h-4"></i> <span>Pomodoro</span> </button> <button class="mobile-tab flex items-center gap-2 px-3 py-3 text-sm font-medium border-b-2 border-transparent whitespace-nowrap" data-view="notes"> <i data-lucide="sticky-note" class="w-4 h-4"></i> <span>Catatan</span> </button> <button class="mobile-tab flex items-center gap-2 px-3 py-3 text-sm font-medium border-b-2 border-transparent whitespace-nowrap" data-view="achievements"> <i data-lucide="award" class="w-4 h-4"></i> <span>Pencapaian</span> </button>
+     </div><!-- Content Area -->
+     <div class="flex-1 overflow-auto">
+      <!-- Today View -->
+      <div id="view-today" class="view-content p-6 max-w-4xl mx-auto fade-in">
+       <div class="flex items-center justify-between mb-6">
+        <div>
+         <h2 id="today-date" class="text-3xl font-bold text-slate-900 dark:text-white">Hari Ini</h2>
+         <p id="today-greeting" class="text-sm text-slate-600 dark:text-slate-400 mt-1 font-medium">Selamat pagi! 🌅</p>
+        </div><button id="add-task-btn" class="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white rounded-xl font-semibold smooth-transition shadow-md"> <i data-lucide="plus" class="w-5 h-5"></i> <span class="hidden sm:inline">Tambah Tugas</span> </button>
+       </div><!-- Add Task Modal -->
+       <div id="add-task-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-lg shadow-xl max-w-md w-full p-6 fade-in">
+         <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-4">Tambah Tugas Baru</h3>
+         <form id="task-form" class="space-y-4">
+          <div>
+           <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Judul Tugas</label> <input type="text" id="task-title" placeholder="Masukkan judul tugas" class="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500">
+          </div>
+          <div>
+           <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Deskripsi (Opsional)</label> <textarea id="task-desc" placeholder="Masukkan deskripsi tugas" class="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none" rows="3"></textarea>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+           <div>
+            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Tanggal</label> <input type="date" id="task-date" class="w-full px-4 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+           </div>
+           <div>
+            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Waktu</label> <input type="time" id="task-time" class="w-full px-4 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+           </div>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+           <div>
+            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Prioritas</label> <select id="task-priority" class="w-full px-4 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"> <option value="low">Rendah</option> <option value="medium" selected>Sedang</option> <option value="high">Tinggi</option> </select>
+           </div>
+          </div>
+          <div class="flex flex-wrap gap-2 mb-3" id="category-list"></div>
+          <div class="flex gap-2">
+           <input type="text" id="category-input" placeholder="Kategori baru..." class="flex-1 px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500"> <button type="button" id="add-category-btn" class="px-3 py-2 bg-slate-200 dark:bg-slate-600 text-slate-900 dark:text-white rounded-lg font-medium hover:bg-slate-300 dark:hover:bg-slate-500 smooth-transition"> <i data-lucide="plus" class="w-5 h-5"></i> </button>
+          </div>
+         </form>
+        </div>
+        <div class="flex gap-2 pt-4">
+         <button type="button" id="close-modal-btn" class="flex-1 px-4 py-2 border border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white rounded-lg font-medium hover:bg-slate-100 dark:hover:bg-slate-700 smooth-transition">Batal</button> <button type="submit" class="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium smooth-transition">Tambah</button>
+        </div>
+       </div>
+      </div><!-- Tasks List -->
+      <div id="tasks-container" class="space-y-3">
+       <!-- Tasks will be rendered here -->
+      </div><!-- Empty State -->
+      <div id="empty-state" class="text-center py-12">
+       <i data-lucide="inbox" class="w-12 h-12 text-slate-300 dark:text-slate-600 mx-auto mb-3"></i>
+       <p class="text-slate-500 dark:text-slate-400">Belum ada tugas hari ini. Tambahkan satu untuk memulai! 🎯</p>
+      </div>
+     </div><!-- Calendar View -->
+     <div id="view-calendar" class="view-content p-6 max-w-4xl mx-auto hidden fade-in">
+      <div class="mb-6">
+       <div class="flex items-center justify-between mb-4">
+        <button id="prev-month" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 smooth-transition"> <i data-lucide="chevron-left" class="w-5 h-5"></i> </button>
+        <h2 id="calendar-month-year" class="text-xl font-bold text-slate-900 dark:text-white"></h2><button id="next-month" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 smooth-transition"> <i data-lucide="chevron-right" class="w-5 h-5"></i> </button>
+       </div><!-- View Mode Buttons -->
+       <div class="flex gap-2 mb-4">
+        <button class="calendar-view-btn px-3 py-1 text-sm font-medium rounded-lg bg-blue-600 text-white" data-view="month">Bulan</button> <button class="calendar-view-btn px-3 py-1 text-sm font-medium rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700" data-view="week">Minggu</button>
+       </div><!-- Month Calendar -->
+       <div id="month-calendar" class="bg-white dark:bg-slate-800 rounded-lg p-4 border border-slate-200 dark:border-slate-700">
+        <!-- Weekday Headers -->
+        <div class="grid grid-cols-7 gap-2 mb-3">
+         <div class="text-center text-sm font-semibold text-slate-600 dark:text-slate-400">
+          Min
+         </div>
+         <div class="text-center text-sm font-semibold text-slate-600 dark:text-slate-400">
+          Sen
+         </div>
+         <div class="text-center text-sm font-semibold text-slate-600 dark:text-slate-400">
+          Sel
+         </div>
+         <div class="text-center text-sm font-semibold text-slate-600 dark:text-slate-400">
+          Rab
+         </div>
+         <div class="text-center text-sm font-semibold text-slate-600 dark:text-slate-400">
+          Kam
+         </div>
+         <div class="text-center text-sm font-semibold text-slate-600 dark:text-slate-400">
+          Jum
+         </div>
+         <div class="text-center text-sm font-semibold text-slate-600 dark:text-slate-400">
+          Sab
+         </div>
+        </div><!-- Calendar Days -->
+        <div id="calendar-days" class="calendar-grid"></div>
+       </div>
+      </div>
+     </div><!-- Pomodoro View -->
+     <div id="view-pomodoro" class="view-content p-6 max-w-2xl mx-auto hidden fade-in">
+      <div class="bg-gradient-to-br from-red-50 to-orange-50 dark:from-slate-800 dark:to-slate-900 rounded-lg p-8 border border-red-200 dark:border-slate-700">
+       <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-8 text-center">Teknik Pomodoro</h2>
+       <div class="bg-white dark:bg-slate-800 rounded-lg p-8 mb-6 border border-slate-200 dark:border-slate-700">
+        <div class="text-center">
+         <div id="pomodoro-timer" class="pomodoro-timer text-red-600 dark:text-red-400 mb-4">
+          25:00
+         </div>
+         <p id="pomodoro-stage" class="text-lg font-medium text-slate-600 dark:text-slate-400">Siap untuk fokus?</p>
+        </div>
+       </div>
+       <div class="flex gap-4 justify-center mb-6">
+        <button id="pomodoro-start" class="px-6 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium smooth-transition"> <i data-lucide="play" class="w-5 h-5 inline mr-2"></i>Mulai </button> <button id="pomodoro-pause" class="px-6 py-2 bg-yellow-600 hover:bg-yellow-700 text-white rounded-lg font-medium smooth-transition disabled:opacity-50 disabled:cursor-not-allowed" disabled> <i data-lucide="pause" class="w-5 h-5 inline mr-2"></i>Jeda </button> <button id="pomodoro-reset" class="px-6 py-2 bg-slate-400 hover:bg-slate-500 text-white rounded-lg font-medium smooth-transition"> <i data-lucide="rotate-ccw" class="w-5 h-5 inline mr-2"></i>Reset </button>
+       </div>
+       <div class="grid grid-cols-2 gap-4 mb-6">
+        <div class="bg-slate-100 dark:bg-slate-700 rounded-lg p-4 text-center">
+         <p class="text-sm text-slate-600 dark:text-slate-400 mb-2">Sesi Fokus</p><input type="number" id="focus-duration" value="25" min="1" max="60" class="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-center font-medium focus:outline-none focus:ring-2 focus:ring-red-500">
+         <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">menit</p>
+        </div>
+        <div class="bg-slate-100 dark:bg-slate-700 rounded-lg p-4 text-center">
+         <p class="text-sm text-slate-600 dark:text-slate-400 mb-2">Istirahat</p><input type="number" id="break-duration" value="5" min="1" max="30" class="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-center font-medium focus:outline-none focus:ring-2 focus:ring-red-500">
+         <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">menit</p>
+        </div>
+       </div>
+       <div id="pomodoro-stats" class="bg-slate-100 dark:bg-slate-700 rounded-lg p-4 text-center">
+        <p class="text-sm text-slate-600 dark:text-slate-400 mb-2">Sesi Hari Ini</p>
+        <p id="pomodoro-count" class="text-2xl font-bold text-red-600 dark:text-red-400">0</p>
+       </div>
+      </div>
+     </div><!-- Notes View -->
+     <div id="view-notes" class="view-content p-6 max-w-4xl mx-auto hidden fade-in">
+      <div class="flex items-center justify-between mb-6">
+       <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Catatan</h2><button id="add-note-btn" class="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium smooth-transition"> <i data-lucide="plus" class="w-5 h-5"></i> <span class="hidden sm:inline">Catatan Baru</span> </button>
+      </div>
+      <div id="notes-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+       <!-- Notes will be rendered here -->
+      </div>
+      <div id="notes-empty" class="text-center py-12">
+       <i data-lucide="sticky-note" class="w-12 h-12 text-slate-300 dark:text-slate-600 mx-auto mb-3"></i>
+       <p class="text-slate-500 dark:text-slate-400">Belum ada catatan. Buat catatan baru untuk memulai! 📝</p>
+      </div>
+     </div><!-- Achievements View -->
+     <div id="view-achievements" class="view-content p-6 max-w-4xl mx-auto hidden fade-in">
+      <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-6">Pencapaian</h2><!-- Streak Card -->
+      <div class="bg-gradient-to-br from-orange-50 to-red-50 dark:from-slate-800 dark:to-slate-900 rounded-lg p-6 border border-orange-200 dark:border-slate-700 mb-6">
+       <div class="flex items-center gap-4">
+        <div class="text-5xl streak-flame">
+         🔥
+        </div>
+        <div>
+         <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Streak Konsistensi</h3>
+         <p id="streak-info" class="text-sm text-slate-600 dark:text-slate-400">Lanjutkan usahamu!</p>
+        </div>
+       </div>
+      </div><!-- Achievements Grid -->
+      <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+       <div class="achievement-item bg-white dark:bg-slate-800 rounded-lg p-6 border border-slate-200 dark:border-slate-700 text-center hover:shadow-lg smooth-transition">
+        <div class="text-4xl mb-3">
+         🎯
+        </div>
+        <h3 class="font-semibold text-slate-900 dark:text-white mb-1">Pemula</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Selesaikan 5 tugas</p>
+        <div id="achievement-beginner" class="mt-3 text-sm font-medium text-slate-600 dark:text-slate-400">
+         0/5
+        </div>
+       </div>
+       <div class="achievement-item bg-white dark:bg-slate-800 rounded-lg p-6 border border-slate-200 dark:border-slate-700 text-center hover:shadow-lg smooth-transition">
+        <div class="text-4xl mb-3">
+         ⭐
+        </div>
+        <h3 class="font-semibold text-slate-900 dark:text-white mb-1">Ahli</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Selesaikan 20 tugas</p>
+        <div id="achievement-expert" class="mt-3 text-sm font-medium text-slate-600 dark:text-slate-400">
+         0/20
+        </div>
+       </div>
+       <div class="achievement-item bg-white dark:bg-slate-800 rounded-lg p-6 border border-slate-200 dark:border-slate-700 text-center hover:shadow-lg smooth-transition">
+        <div class="text-4xl mb-3">
+         🏆
+        </div>
+        <h3 class="font-semibold text-slate-900 dark:text-white mb-1">Juara</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Selesaikan 50 tugas</p>
+        <div id="achievement-champion" class="mt-3 text-sm font-medium text-slate-600 dark:text-slate-400">
+         0/50
+        </div>
+       </div>
+       <div class="achievement-item bg-white dark:bg-slate-800 rounded-lg p-6 border border-slate-200 dark:border-slate-700 text-center hover:shadow-lg smooth-transition">
+        <div class="text-4xl mb-3">
+         🌟
+        </div>
+        <h3 class="font-semibold text-slate-900 dark:text-white mb-1">Bintang</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400">3 hari berturut-turut</p>
+        <div id="achievement-star" class="mt-3 text-sm font-medium text-slate-600 dark:text-slate-400">
+         Terkunci
+        </div>
+       </div>
+       <div class="achievement-item bg-white dark:bg-slate-800 rounded-lg p-6 border border-slate-200 dark:border-slate-700 text-center hover:shadow-lg smooth-transition">
+        <div class="text-4xl mb-3">
+         🎪
+        </div>
+        <h3 class="font-semibold text-slate-900 dark:text-white mb-1">Legenda</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400">7 hari berturut-turut</p>
+        <div id="achievement-legend" class="mt-3 text-sm font-medium text-slate-600 dark:text-slate-400">
+         Terkunci
+        </div>
+       </div>
+       <div class="achievement-item bg-white dark:bg-slate-800 rounded-lg p-6 border border-slate-200 dark:border-slate-700 text-center hover:shadow-lg smooth-transition">
+        <div class="text-4xl mb-3">
+         💎
+        </div>
+        <h3 class="font-semibold text-slate-900 dark:text-white mb-1">Berlian</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400">30 hari berturut-turut</p>
+        <div id="achievement-diamond" class="mt-3 text-sm font-medium text-slate-600 dark:text-slate-400">
+         Terkunci
+        </div>
+       </div>
+      </div>
+     </div><!-- Stats View -->
+     <div id="view-stats" class="view-content p-6 max-w-4xl mx-auto hidden fade-in">
+      <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-6">Statistik</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+       <!-- Weekly Overview -->
+       <div class="bg-white dark:bg-slate-800 rounded-lg p-6 border border-slate-200 dark:border-slate-700">
+        <h3 class="font-semibold text-slate-900 dark:text-white mb-4">Ringkasan Minggu Ini</h3>
+        <div class="space-y-3">
+         <div>
+          <div class="flex justify-between text-sm mb-1">
+           <span class="text-slate-600 dark:text-slate-400">Tugas Selesai</span> <span id="weekly-completed" class="font-semibold text-slate-900 dark:text-white">0</span>
+          </div>
+          <div class="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-2">
+           <div id="weekly-completed-bar" class="bg-green-500 h-2 rounded-full" style="width: 0%"></div>
+          </div>
+         </div>
+         <div>
+          <div class="flex justify-between text-sm mb-1">
+           <span class="text-slate-600 dark:text-slate-400">Tugas Tertunda</span> <span id="weekly-pending" class="font-semibold text-slate-900 dark:text-white">0</span>
+          </div>
+          <div class="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-2">
+           <div id="weekly-pending-bar" class="bg-yellow-500 h-2 rounded-full" style="width: 0%"></div>
+          </div>
+         </div>
+        </div>
+       </div><!-- Category Distribution -->
+       <div class="bg-white dark:bg-slate-800 rounded-lg p-6 border border-slate-200 dark:border-slate-700">
+        <h3 class="font-semibold text-slate-900 dark:text-white mb-4">Distribusi Kategori</h3>
+        <div id="category-stats" class="space-y-2">
+         <!-- Stats will be rendered here -->
+        </div>
+       </div><!-- Priority Distribution -->
+       <div class="bg-white dark:bg-slate-800 rounded-lg p-6 border border-slate-200 dark:border-slate-700">
+        <h3 class="font-semibold text-slate-900 dark:text-white mb-4">Prioritas Tugas</h3>
+        <div class="space-y-3">
+         <div class="flex items-center justify-between">
+          <span class="text-slate-600 dark:text-slate-400">Tinggi</span>
+          <div class="flex items-center gap-2">
+           <div class="w-24 bg-slate-200 dark:bg-slate-700 rounded-full h-2">
+            <div id="priority-high-bar" class="bg-red-500 h-2 rounded-full" style="width: 0%"></div>
+           </div><span id="priority-high-count" class="font-semibold text-slate-900 dark:text-white min-w-8 text-right">0</span>
+          </div>
+         </div>
+         <div class="flex items-center justify-between">
+          <span class="text-slate-600 dark:text-slate-400">Sedang</span>
+          <div class="flex items-center gap-2">
+           <div class="w-24 bg-slate-200 dark:bg-slate-700 rounded-full h-2">
+            <div id="priority-medium-bar" class="bg-yellow-500 h-2 rounded-full" style="width: 0%"></div>
+           </div><span id="priority-medium-count" class="font-semibold text-slate-900 dark:text-white min-w-8 text-right">0</span>
+          </div>
+         </div>
+         <div class="flex items-center justify-between">
+          <span class="text-slate-600 dark:text-slate-400">Rendah</span>
+          <div class="flex items-center gap-2">
+           <div class="w-24 bg-slate-200 dark:bg-slate-700 rounded-full h-2">
+            <div id="priority-low-bar" class="bg-green-500 h-2 rounded-full" style="width: 0%"></div>
+           </div><span id="priority-low-count" class="font-semibold text-slate-900 dark:text-white min-w-8 text-right">0</span>
+          </div>
+         </div>
+        </div>
+       </div><!-- Completion Rate -->
+       <div class="bg-white dark:bg-slate-800 rounded-lg p-6 border border-slate-200 dark:border-slate-700">
+        <h3 class="font-semibold text-slate-900 dark:text-white mb-4">Tingkat Penyelesaian</h3>
+        <div class="flex items-end gap-2 h-32">
+         <div id="completion-chart" class="flex-1 flex items-end gap-1">
+          <!-- Bar chart will be rendered here -->
+         </div>
+        </div>
+        <div class="mt-4 text-center">
+         <p id="completion-rate" class="text-2xl font-bold text-blue-600 dark:text-blue-400">0%</p>
+         <p class="text-sm text-slate-600 dark:text-slate-400">Rata-rata mingguan</p>
+        </div>
+       </div>
+      </div>
+     </div><!-- Settings View -->
+     <div id="view-settings" class="view-content p-6 max-w-2xl mx-auto hidden fade-in">
+      <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-6">Pengaturan</h2>
+      <div class="space-y-6">
+       <!-- Notifications -->
+       <div class="bg-white dark:bg-slate-800 rounded-lg p-6 border border-slate-200 dark:border-slate-700">
+        <h3 class="font-semibold text-slate-900 dark:text-white mb-4">Notifikasi</h3>
+        <div class="space-y-4">
+         <label class="flex items-center gap-3 cursor-pointer"> <input type="checkbox" id="notify-on-time" class="w-4 h-4 rounded accent-blue-600" checked> <span class="text-slate-700 dark:text-slate-300">Notifikasi saat tugas dimulai</span> </label> <label class="flex items-center gap-3 cursor-pointer"> <input type="checkbox" id="notify-pomodoro" class="w-4 h-4 rounded accent-blue-600" checked> <span class="text-slate-700 dark:text-slate-300">Notifikasi saat Pomodoro selesai</span> </label> <label class="flex items-center gap-3 cursor-pointer"> <input type="checkbox" id="notify-achievement" class="w-4 h-4 rounded accent-blue-600" checked> <span class="text-slate-700 dark:text-slate-300">Notifikasi pencapaian baru</span> </label>
+        </div>
+       </div><!-- Theme -->
+       <div class="bg-white dark:bg-slate-800 rounded-lg p-6 border border-slate-200 dark:border-slate-700">
+        <h3 class="font-semibold text-slate-900 dark:text-white mb-4">Tema</h3>
+        <div class="space-y-3">
+         <label class="flex items-center gap-3 cursor-pointer"> <input type="radio" name="theme" value="auto" class="w-4 h-4 accent-blue-600" checked> <span class="text-slate-700 dark:text-slate-300">Otomatis</span> </label> <label class="flex items-center gap-3 cursor-pointer"> <input type="radio" name="theme" value="light" class="w-4 h-4 accent-blue-600"> <span class="text-slate-700 dark:text-slate-300">Terang</span> </label> <label class="flex items-center gap-3 cursor-pointer"> <input type="radio" name="theme" value="dark" class="w-4 h-4 accent-blue-600"> <span class="text-slate-700 dark:text-slate-300">Gelap</span> </label>
+        </div>
+       </div><!-- Data Management -->
+       <div class="bg-white dark:bg-slate-800 rounded-lg p-6 border border-slate-200 dark:border-slate-700">
+        <h3 class="font-semibold text-slate-900 dark:text-white mb-4">Manajemen Data</h3><button id="export-data-btn" class="w-full px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium smooth-transition mb-3"> <i data-lucide="download" class="w-5 h-5 inline mr-2"></i>Ekspor Data </button> <button id="clear-data-btn" class="w-full px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium smooth-transition"> <i data-lucide="trash-2" class="w-5 h-5 inline mr-2"></i>Hapus Semua Data </button>
+       </div><!-- About -->
+       <div class="bg-white dark:bg-slate-800 rounded-lg p-6 border border-slate-200 dark:border-slate-700">
+        <h3 class="font-semibold text-slate-900 dark:text-white mb-4">Tentang</h3>
+        <p class="text-slate-600 dark:text-slate-400 text-sm mb-2">Daily Planner Pro v1.0</p>
+        <p class="text-slate-500 dark:text-slate-500 text-xs">Aplikasi perencanaan harian yang membantu Anda mengelola tugas, meningkatkan produktivitas, dan mencapai tujuan dengan lebih efektif.</p>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div><!-- Notification Toast -->
+  <div id="notification" class="fixed bottom-4 right-4 bg-green-600 text-white px-6 py-3 rounded-lg shadow-lg hidden notification-toast z-40">
+   <div class="flex items-center gap-2">
+    <i data-lucide="check-circle" class="w-5 h-5"></i> <span id="notification-text">Berhasil!</span>
+   </div>
+  </div><!-- Confirmation Modal -->
+  <div id="confirm-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+   <div class="bg-white dark:bg-slate-800 rounded-lg shadow-xl max-w-sm w-full p-6 fade-in">
+    <h3 id="confirm-title" class="text-lg font-bold text-slate-900 dark:text-white mb-3">Konfirmasi</h3>
+    <p id="confirm-message" class="text-slate-600 dark:text-slate-400 mb-6">Apakah Anda yakin?</p>
+    <div class="flex gap-2">
+     <button id="confirm-cancel" class="flex-1 px-4 py-2 border border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white rounded-lg font-medium hover:bg-slate-100 dark:hover:bg-slate-700 smooth-transition">Batal</button> <button id="confirm-ok" class="flex-1 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium smooth-transition">Hapus</button>
+    </div>
+   </div>
+  </div>
+  <script>
+    // ===== ELEMENT SDK INITIALIZATION =====
+    const defaultConfig = {
+      app_title: "Daily Planner Pro",
+      welcome_text: "Atur harimu dengan baik!"
+    };
+
+    let config = { ...defaultConfig };
+
+    const elementHandler = {
+      defaultConfig,
+      onConfigChange: async (newConfig) => {
+        config = newConfig;
+        document.getElementById('app-title').textContent = config.app_title;
+        document.getElementById('welcome-text').textContent = config.welcome_text;
+      },
+      mapToCapabilities: () => ({
+        recolorables: [],
+        borderables: [],
+        fontEditable: undefined,
+        fontSizeable: undefined
+      }),
+      mapToEditPanelValues: () => new Map([
+        ['app_title', config.app_title],
+        ['welcome_text', config.welcome_text]
+      ])
+    };
+
+    if (window.elementSdk) {
+      window.elementSdk.init(elementHandler);
+    }
+
+    // ===== DATA SDK INITIALIZATION =====
+    let allTasks = [];
+    let allNotes = [];
+    let currentDate = new Date();
+    let pomodoroCount = 0;
+    let streak = 0;
+
+    const dataHandler = {
+      onDataChanged(data) {
+        allTasks = data.filter(item => item.type === 'task') || [];
+        allNotes = data.filter(item => item.type === 'note') || [];
+        renderTodayView();
+        updateStats();
+      }
+    };
+
+    async function initDataSDK() {
+      if (window.dataSdk) {
+        const result = await window.dataSdk.init(dataHandler);
+        if (!result.isOk) {
+          console.error('Failed to initialize data SDK');
+        }
+      }
+    }
+
+    initDataSDK();
+
+    // ===== UTILITIES =====
+    function showNotification(message, type = 'success') {
+      const notif = document.getElementById('notification');
+      const notifText = document.getElementById('notification-text');
+      notif.className = `fixed bottom-4 right-4 px-6 py-3 rounded-lg shadow-lg notification-toast z-40 flex items-center gap-2 ${
+        type === 'success' ? 'bg-green-600' : type === 'error' ? 'bg-red-600' : 'bg-blue-600'
+      } text-white`;
+      notifText.textContent = message;
+      notif.classList.remove('hidden');
+      setTimeout(() => notif.classList.add('hidden'), 3000);
+    }
+
+    function formatTime(date) {
+      return date.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function formatDate(date) {
+      return date.toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    }
+
+    function getGreeting() {
+      const hour = new Date().getHours();
+      if (hour < 12) return 'Selamat pagi! 🌅';
+      if (hour < 17) return 'Selamat siang! ☀️';
+      return 'Selamat malam! 🌙';
+    }
+
+    // ===== THEME MANAGEMENT =====
+    function initTheme() {
+      const savedTheme = localStorage.getItem('theme') || 'auto';
+      applyTheme(savedTheme);
+    }
+
+    function applyTheme(theme) {
+      const html = document.documentElement;
+      if (theme === 'dark') {
+        html.classList.add('dark');
+      } else if (theme === 'light') {
+        html.classList.remove('dark');
+      } else {
+        if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          html.classList.add('dark');
+        } else {
+          html.classList.remove('dark');
+        }
+      }
+      localStorage.setItem('theme', theme);
+      document.querySelectorAll('input[name="theme"]').forEach(r => r.checked = r.value === theme);
+      lucide.createIcons();
+    }
+
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      const html = document.documentElement;
+      const newTheme = html.classList.contains('dark') ? 'light' : 'dark';
+      applyTheme(newTheme);
+    });
+
+    document.querySelectorAll('input[name="theme"]').forEach(radio => {
+      radio.addEventListener('change', (e) => applyTheme(e.target.value));
+    });
+
+    // ===== TASK MANAGEMENT =====
+    let categories = JSON.parse(localStorage.getItem('categories')) || ['Belajar', 'Olahraga', 'Hiburan', 'Pekerjaan', 'Lainnya'];
+    let selectedCategory = categories[0];
+
+    function updateCategoryList() {
+      const list = document.getElementById('category-list');
+      list.innerHTML = categories.map(cat => `
+        <button type="button" class="category-btn px-3 py-1 rounded-full text-sm font-medium smooth-transition ${
+          cat === selectedCategory
+            ? 'bg-blue-600 text-white'
+            : 'bg-slate-200 dark:bg-slate-700 text-slate-900 dark:text-white hover:bg-slate-300 dark:hover:bg-slate-600'
+        }" data-category="${cat}">${cat}</button>
+      `).join('');
+
+      document.querySelectorAll('.category-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedCategory = btn.dataset.category;
+          updateCategoryList();
+        });
+      });
+    }
+
+    document.getElementById('add-category-btn').addEventListener('click', () => {
+      const input = document.getElementById('category-input');
+      if (input.value.trim()) {
+        if (!categories.includes(input.value)) {
+          categories.push(input.value);
+          localStorage.setItem('categories', JSON.stringify(categories));
+          updateCategoryList();
+          showNotification(`Kategori "${input.value}" ditambahkan!`);
+        }
+        input.value = '';
+      }
+    });
+
+    // Task Modal
+    document.getElementById('add-task-btn').addEventListener('click', () => {
+      document.getElementById('add-task-modal').classList.remove('hidden');
+      updateCategoryList();
+    });
+
+    document.getElementById('close-modal-btn').addEventListener('click', () => {
+      document.getElementById('add-task-modal').classList.add('hidden');
+    });
+
+    document.getElementById('add-task-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'add-task-modal') {
+        document.getElementById('add-task-modal').classList.add('hidden');
+      }
+    });
+
+    document.getElementById('task-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const title = document.getElementById('task-title').value;
+      const desc = document.getElementById('task-desc').value;
+      const time = document.getElementById('task-time').value;
+      const priority = document.getElementById('task-priority').value;
+
+      if (!title) {
+        showNotification('Masukkan judul tugas!', 'error');
+        return;
+      }
+
+      const today = new Date().toISOString().split('T')[0];
+      const task = {
+        type: 'task',
+        id: Date.now().toString(),
+        title,
+        description: desc,
+        time: time || '00:00',
+        category: selectedCategory,
+        priority,
+        date: today,
+        completed: false,
+        createdAt: new Date().toISOString()
+      };
+
+      if (window.dataSdk) {
+        const result = await window.dataSdk.create(task);
+        if (!result.isOk) {
+          showNotification('Gagal menambah tugas!', 'error');
+          return;
+        }
+      } else {
+        allTasks.push(task);
+      }
+
+      showNotification('Tugas berhasil ditambahkan!');
+      document.getElementById('add-task-modal').classList.add('hidden');
+      document.getElementById('task-form').reset();
+      renderTodayView();
+    });
+
+    function renderTodayView() {
+      const today = new Date().toISOString().split('T')[0];
+      const todayTasks = allTasks.filter(t => t.date === today).sort((a, b) => a.time.localeCompare(b.time));
+
+      document.getElementById('today-date').textContent = formatDate(new Date());
+      document.getElementById('today-greeting').textContent = getGreeting();
+
+      const container = document.getElementById('tasks-container');
+      const emptyState = document.getElementById('empty-state');
+
+      if (todayTasks.length === 0) {
+        container.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        document.getElementById('task-count').textContent = '0';
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      document.getElementById('task-count').textContent = todayTasks.length;
+
+      container.innerHTML = todayTasks.map(task => `
+        <div class="task-card bg-white dark:bg-slate-800 rounded-lg p-4 border border-slate-200 dark:border-slate-700 hover:shadow-md smooth-transition">
+          <div class="flex items-start gap-3">
+            <input type="checkbox" class="task-checkbox w-5 h-5 rounded accent-blue-600 mt-1 cursor-pointer" data-id="${task.__backendId || task.id}" ${task.completed ? 'checked' : ''}>
+            <div class="flex-1">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h3 class="font-semibold text-slate-900 dark:text-white ${task.completed ? 'line-through text-slate-400' : ''}">${task.title}</h3>
+                  ${task.description ? `<p class="text-sm text-slate-600 dark:text-slate-400 mt-1">${task.description}</p>` : ''}
+                </div>
+                <button class="task-delete p-1 text-slate-400 hover:text-red-600 dark:hover:text-red-400" data-id="${task.__backendId || task.id}">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 mt-3">
+                <span class="category-badge" style="background-color: ${getCategoryColor(task.category)}33; color: ${getCategoryColor(task.category)}">${task.category}</span>
+                <span class="text-sm text-slate-500 dark:text-slate-400 flex items-center gap-1">
+                  <i data-lucide="clock" class="w-4 h-4"></i>${task.time}
+                </span>
+                <span class="text-xs px-2 py-1 rounded-full ${
+                  task.priority === 'high' ? 'bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-200' :
+                  task.priority === 'medium' ? 'bg-yellow-100 dark:bg-yellow-900 text-yellow-700 dark:text-yellow-200' :
+                  'bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-200'
+                }">
+                  ${task.priority === 'high' ? 'Tinggi' : task.priority === 'medium' ? 'Sedang' : 'Rendah'}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      lucide.createIcons();
+
+      document.querySelectorAll('.task-checkbox').forEach(checkbox => {
+        checkbox.addEventListener('change', async (e) => {
+          const task = allTasks.find(t => (t.__backendId || t.id) === e.target.dataset.id);
+          if (task) {
+            task.completed = e.target.checked;
+            if (window.dataSdk && task.__backendId) {
+              await window.dataSdk.update(task);
+            }
+            renderTodayView();
+            updateAchievements();
+          }
+        });
+      });
+
+      document.querySelectorAll('.task-delete').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+          const taskId = e.currentTarget.dataset.id;
+          const task = allTasks.find(t => (t.__backendId || t.id) === taskId);
+          if (task && window.dataSdk && task.__backendId) {
+            await window.dataSdk.delete(task);
+            showNotification('Tugas dihapus');
+          }
+        });
+      });
+    }
+
+    function getCategoryColor(category) {
+      const colors = {
+        'Belajar': '#3b82f6',
+        'Olahraga': '#ef4444',
+        'Hiburan': '#f59e0b',
+        'Pekerjaan': '#8b5cf6',
+        'Lainnya': '#06b6d4'
+      };
+      return colors[category] || '#6b7280';
+    }
+
+    // ===== CALENDAR MANAGEMENT =====
+    let currentMonth = new Date();
+
+    function renderCalendar() {
+      const year = currentMonth.getFullYear();
+      const month = currentMonth.getMonth();
+
+      document.getElementById('calendar-month-year').textContent = currentMonth.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const daysInPrevMonth = new Date(year, month, 0).getDate();
+
+      const container = document.getElementById('calendar-days');
+      container.innerHTML = '';
+
+      // Previous month days
+      for (let i = firstDay - 1; i >= 0; i--) {
+        const day = daysInPrevMonth - i;
+        const elem = document.createElement('div');
+        elem.className = 'calendar-day text-slate-400 dark:text-slate-600 bg-slate-50 dark:bg-slate-900';
+        elem.textContent = day;
+        container.appendChild(elem);
+      }
+
+      // Current month days
+      for (let day = 1; day <= daysInMonth; day++) {
+        const elem = document.createElement('div');
+        const date = new Date(year, month, day);
+        const dateStr = date.toISOString().split('T')[0];
+        const tasksCount = allTasks.filter(t => t.date === dateStr).length;
+        const completedCount = allTasks.filter(t => t.date === dateStr && t.completed).length;
+
+        const isToday = new Date().toISOString().split('T')[0] === dateStr;
+        elem.className = `calendar-day ${isToday ? 'bg-blue-600 text-white font-bold' : 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white hover:bg-blue-100 dark:hover:bg-slate-700'} border border-slate-200 dark:border-slate-700`;
+        elem.textContent = day;
+
+        if (tasksCount > 0) {
+          elem.innerHTML = `<div class="text-center">
+            <div class="font-bold">${day}</div>
+            <div class="text-xs">${completedCount}/${tasksCount}</div>
+          </div>`;
+        }
+
+        elem.addEventListener('click', () => {
+          currentDate = new Date(year, month, day);
+        });
+
+        container.appendChild(elem);
+      }
+
+      // Next month days
+      const totalCells = container.children.length;
+      const remainingCells = 42 - totalCells;
+      for (let day = 1; day <= remainingCells; day++) {
+        const elem = document.createElement('div');
+        elem.className = 'calendar-day text-slate-400 dark:text-slate-600 bg-slate-50 dark:bg-slate-900';
+        elem.textContent = day;
+        container.appendChild(elem);
+      }
+    }
+
+    document.getElementById('prev-month').addEventListener('click', () => {
+      currentMonth.setMonth(currentMonth.getMonth() - 1);
+      renderCalendar();
+    });
+
+    document.getElementById('next-month').addEventListener('click', () => {
+      currentMonth.setMonth(currentMonth.getMonth() + 1);
+      renderCalendar();
+    });
+
+    // ===== POMODORO TIMER =====
+    let pomodoroSeconds = 25 * 60;
+    let isRunning = false;
+    let timerInterval;
+
+    function updatePomodoroDisplay() {
+      const mins = Math.floor(pomodoroSeconds / 60);
+      const secs = pomodoroSeconds % 60;
+      document.getElementById('pomodoro-timer').textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    document.getElementById('pomodoro-start').addEventListener('click', () => {
+      if (isRunning) return;
+      isRunning = true;
+      document.getElementById('pomodoro-start').disabled = true;
+      document.getElementById('pomodoro-pause').disabled = false;
+      document.getElementById('pomodoro-stage').textContent = 'Fokus... Jangan terganggu!';
+
+      timerInterval = setInterval(() => {
+        pomodoroSeconds--;
+        updatePomodoroDisplay();
+
+        if (pomodoroSeconds === 0) {
+          clearInterval(timerInterval);
+          isRunning = false;
+          pomodoroCount++;
+          document.getElementById('pomodoro-count').textContent = pomodoroCount;
+          showNotification('Sesi Pomodoro selesai! Istirahat sekarang 🎉');
+          pomodoroSeconds = 5 * 60;
+          document.getElementById('pomodoro-stage').textContent = 'Istirahat... Ambil nafas!';
+          updatePomodoroDisplay();
+          localStorage.setItem('pomodoroCount', pomodoroCount);
+          updateAchievements();
+        }
+      }, 1000);
+    });
+
+    document.getElementById('pomodoro-pause').addEventListener('click', () => {
+      clearInterval(timerInterval);
+      isRunning = false;
+      document.getElementById('pomodoro-start').disabled = false;
+      document.getElementById('pomodoro-pause').disabled = true;
+      document.getElementById('pomodoro-stage').textContent = 'Dijeda...';
+    });
+
+    document.getElementById('pomodoro-reset').addEventListener('click', () => {
+      clearInterval(timerInterval);
+      isRunning = false;
+      pomodoroSeconds = 25 * 60;
+      updatePomodoroDisplay();
+      document.getElementById('pomodoro-start').disabled = false;
+      document.getElementById('pomodoro-pause').disabled = true;
+      document.getElementById('pomodoro-stage').textContent = 'Siap untuk fokus?';
+    });
+
+    document.getElementById('focus-duration').addEventListener('change', (e) => {
+      if (!isRunning) {
+        pomodoroSeconds = parseInt(e.target.value) * 60;
+        updatePomodoroDisplay();
+      }
+    });
+
+    pomodoroCount = parseInt(localStorage.getItem('pomodoroCount')) || 0;
+    document.getElementById('pomodoro-count').textContent = pomodoroCount;
+
+    // ===== NOTES MANAGEMENT =====
+    document.getElementById('add-note-btn').addEventListener('click', () => {
+      const title = prompt('Judul catatan:');
+      if (title) {
+        const note = {
+          type: 'note',
+          id: Date.now().toString(),
+          title,
+          content: '',
+          color: ['bg-yellow-200', 'bg-pink-200', 'bg-blue-200', 'bg-green-200'][Math.floor(Math.random() * 4)],
+          createdAt: new Date().toISOString()
+        };
+
+        if (window.dataSdk) {
+          window.dataSdk.create(note);
+        } else {
+          allNotes.push(note);
+          renderNotes();
+        }
+        showNotification('Catatan berhasil dibuat!');
+      }
+    });
+
+    function renderNotes() {
+      const container = document.getElementById('notes-container');
+      const emptyState = document.getElementById('notes-empty');
+
+      if (allNotes.length === 0) {
+        container.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      container.innerHTML = allNotes.map(note => `
+        <div class="note-card ${note.color} dark:bg-slate-700 rounded-lg p-4 shadow-md hover:shadow-lg smooth-transition">
+          <h3 class="font-semibold text-slate-900 dark:text-white mb-2">${note.title}</h3>
+          <textarea class="w-full bg-transparent text-slate-700 dark:text-slate-300 resize-none focus:outline-none" rows="4" placeholder="Tulis catatan di sini..." data-id="${note.__backendId || note.id}">${note.content || ''}</textarea>
+          <div class="mt-3 flex gap-2 justify-end">
+            <button class="note-delete text-slate-500 hover:text-red-600 dark:hover:text-red-400" data-id="${note.__backendId || note.id}">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      lucide.createIcons();
+
+      document.querySelectorAll('textarea[data-id]').forEach(ta => {
+        ta.addEventListener('change', async (e) => {
+          const note = allNotes.find(n => (n.__backendId || n.id) === ta.dataset.id);
+          if (note) {
+            note.content = e.target.value;
+            if (window.dataSdk && note.__backendId) {
+              await window.dataSdk.update(note);
+            }
+          }
+        });
+      });
+
+      document.querySelectorAll('.note-delete').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+          const noteId = e.currentTarget.dataset.id;
+          const note = allNotes.find(n => (n.__backendId || n.id) === noteId);
+          if (note && window.dataSdk && note.__backendId) {
+            await window.dataSdk.delete(note);
+            showNotification('Catatan dihapus');
+          }
+        });
+      });
+    }
+
+    // ===== ACHIEVEMENTS =====
+    function updateAchievements() {
+      const completedCount = allTasks.filter(t => t.completed).length;
+
+      // Beginner
+      document.getElementById('achievement-beginner').textContent = `${Math.min(completedCount, 5)}/5`;
+      if (completedCount >= 5) {
+        document.getElementById('achievement-beginner').classList.add('text-yellow-600', 'dark:text-yellow-400');
+      }
+
+      // Expert
+      document.getElementById('achievement-expert').textContent = `${Math.min(completedCount, 20)}/20`;
+      if (completedCount >= 20) {
+        document.getElementById('achievement-expert').classList.add('text-yellow-600', 'dark:text-yellow-400');
+      }
+
+      // Champion
+      document.getElementById('achievement-champion').textContent = `${Math.min(completedCount, 50)}/50`;
+      if (completedCount >= 50) {
+        document.getElementById('achievement-champion').classList.add('text-yellow-600', 'dark:text-yellow-400');
+      }
+
+      // Streak
+      const today = new Date().toISOString().split('T')[0];
+      const todayCompleted = allTasks.filter(t => t.date === today && t.completed).length;
+      const todayTotal = allTasks.filter(t => t.date === today).length;
+
+      if (todayTotal > 0 && todayCompleted === todayTotal && todayTotal > 0) {
+        streak++;
+        localStorage.setItem('streak', streak);
+      }
+
+      document.getElementById('streak-count').textContent = streak;
+      document.getElementById('streak-info').textContent = `${streak} hari berturut-turut! Pertahankan momentum! 🔥`;
+
+      if (streak >= 3) {
+        document.getElementById('achievement-star').textContent = 'Terbuka';
+        document.getElementById('achievement-star').classList.add('text-yellow-600', 'dark:text-yellow-400');
+      }
+
+      if (streak >= 7) {
+        document.getElementById('achievement-legend').textContent = 'Terbuka';
+        document.getElementById('achievement-legend').classList.add('text-yellow-600', 'dark:text-yellow-400');
+      }
+
+      if (streak >= 30) {
+        document.getElementById('achievement-diamond').textContent = 'Terbuka';
+        document.getElementById('achievement-diamond').classList.add('text-yellow-600', 'dark:text-yellow-400');
+      }
+    }
+
+    // ===== STATISTICS =====
+    function updateStats() {
+      // Weekly
+      const weekStart = new Date();
+      weekStart.setDate(weekStart.getDate() - weekStart.getDay());
+
+      const weeklyTasks = allTasks.filter(t => {
+        const taskDate = new Date(t.date);
+        return taskDate >= weekStart;
+      });
+
+      const weeklyCompleted = weeklyTasks.filter(t => t.completed).length;
+      const weeklyPending = weeklyTasks.length - weeklyCompleted;
+
+      document.getElementById('weekly-completed').textContent = weeklyCompleted;
+      document.getElementById('weekly-pending').textContent = weeklyPending;
+      document.getElementById('weekly-completed-bar').style.width = weeklyTasks.length ? `${(weeklyCompleted / weeklyTasks.length) * 100}%` : '0%';
+      document.getElementById('weekly-pending-bar').style.width = weeklyTasks.length ? `${(weeklyPending / weeklyTasks.length) * 100}%` : '0%';
+
+      // Category Distribution
+      const categoryMap = {};
+      allTasks.forEach(t => {
+        categoryMap[t.category] = (categoryMap[t.category] || 0) + 1;
+      });
+
+      const categoryStats = document.getElementById('category-stats');
+      categoryStats.innerHTML = Object.entries(categoryMap).map(([cat, count]) => `
+        <div class="flex items-center justify-between">
+          <span class="text-sm text-slate-600 dark:text-slate-400">${cat}</span>
+          <div class="flex items-center gap-2">
+            <div class="w-24 bg-slate-200 dark:bg-slate-700 rounded-full h-2">
+              <div class="bg-blue-500 h-2 rounded-full" style="width: ${allTasks.length ? (count / allTasks.length) * 100 : 0}%"></div>
+            </div>
+            <span class="font-semibold text-slate-900 dark:text-white min-w-8 text-right">${count}</span>
+          </div>
+        </div>
+      `).join('');
+
+      // Priority Distribution
+      const priorities = { high: 0, medium: 0, low: 0 };
+      allTasks.forEach(t => priorities[t.priority]++);
+
+      const totalTasks = allTasks.length;
+      document.getElementById('priority-high-count').textContent = priorities.high;
+      document.getElementById('priority-medium-count').textContent = priorities.medium;
+      document.getElementById('priority-low-count').textContent = priorities.low;
+      document.getElementById('priority-high-bar').style.width = totalTasks ? `${(priorities.high / totalTasks) * 100}%` : '0%';
+      document.getElementById('priority-medium-bar').style.width = totalTasks ? `${(priorities.medium / totalTasks) * 100}%` : '0%';
+      document.getElementById('priority-low-bar').style.width = totalTasks ? `${(priorities.low / totalTasks) * 100}%` : '0%';
+
+      // Completion Rate
+      const completionRate = allTasks.length ? Math.round((allTasks.filter(t => t.completed).length / allTasks.length) * 100) : 0;
+      document.getElementById('completion-rate').textContent = `${completionRate}%`;
+
+      lucide.createIcons();
+    }
+
+    // ===== VIEW NAVIGATION =====
+    function switchView(viewName) {
+      document.querySelectorAll('.view-content').forEach(v => v.classList.add('hidden'));
+      document.getElementById(`view-${viewName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn, .mobile-tab').forEach(b => {
+        b.classList.remove('nav-btn-active', 'mobile-tab-active', 'bg-blue-600', 'text-white', 'border-b-2', 'border-blue-500');
+        if (b.dataset.view === viewName) {
+          b.classList.add(b.classList.contains('mobile-tab') ? 'mobile-tab-active border-b-2 border-blue-500' : 'nav-btn-active bg-blue-600 text-white');
+        }
+      });
+
+      if (viewName === 'calendar') renderCalendar();
+      if (viewName === 'notes') renderNotes();
+      if (viewName === 'achievements') updateAchievements();
+      if (viewName === 'stats') updateStats();
+
+      lucide.createIcons();
+    }
+
+    document.querySelectorAll('.nav-btn, .mobile-tab').forEach(btn => {
+      btn.addEventListener('click', () => switchView(btn.dataset.view));
+    });
+
+    // ===== EXPORT/IMPORT =====
+    document.getElementById('export-data-btn').addEventListener('click', () => {
+      const data = {
+        tasks: allTasks,
+        notes: allNotes,
+        categories: categories,
+        pomodoro: pomodoroCount,
+        streak: streak
+      };
+      const json = JSON.stringify(data, null, 2);
+      const blob = new Blob([json], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `daily-planner-${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+      showNotification('Data berhasil diekspor!');
+    });
+
+    document.getElementById('clear-data-btn').addEventListener('click', () => {
+      if (confirm('Apakah Anda yakin ingin menghapus semua data? Tindakan ini tidak dapat dibatalkan.')) {
+        allTasks = [];
+        allNotes = [];
+        localStorage.clear();
+        showNotification('Semua data berhasil dihapus!');
+        renderTodayView();
+      }
+    });
+
+    // ===== INITIALIZATION =====
+    document.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      renderTodayView();
+      updateAchievements();
+      streak = parseInt(localStorage.getItem('streak')) || 0;
+      document.getElementById('streak-count').textContent = streak;
+      lucide.createIcons();
+    });
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9ed41f777268457a',t:'MTc3NjM1MjI5MC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
